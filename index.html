@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>More talk</title>
+<style>
+:root{
+  --bg:#f4efe6; --ink:#17151f; --paper:#fff; --indigo:#5b4bff; --sun:#ffd84d;
+  --pink:#ff7ab6; --mint:#3ddc97; --sky:#7cc4ff; --mute:#6b677a;
+  --bd:2.5px solid var(--ink); --sh:4px 4px 0 var(--ink);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Avenir Next","Segoe UI",-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+button,select,input{font-family:inherit}
+.screen{display:none;height:100dvh;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen.on{display:flex}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:20px;letter-spacing:-.02em}
+.logo .mark{width:34px;height:30px;background:var(--indigo);border:var(--bd);border-radius:12px 12px 12px 2px;
+  box-shadow:2px 2px 0 var(--ink);display:grid;place-items:center;color:#fff;font-size:16px;font-weight:900;line-height:1}
+.tools{display:flex;gap:8px;align-items:center}
+.lang{display:flex;border:var(--bd);border-radius:99px;overflow:hidden;background:var(--paper)}
+.lang button{border:0;background:transparent;padding:6px 11px;font-size:12.5px;font-weight:800;cursor:pointer;color:var(--ink)}
+.lang button.on{background:var(--ink);color:#fff}
+.pill{display:flex;align-items:center;gap:6px;border:var(--bd);border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:800;background:var(--paper)}
+.pill b{width:9px;height:9px;border-radius:50%;background:var(--mint);border:1.5px solid var(--ink)}
+.pill.off b{background:#ff5a5a}
+
+.wrap{flex:1;overflow-y:auto;padding:6px 18px 30px;max-width:560px;width:100%;margin:0 auto}
+.hero{font-size:38px;line-height:1.12;font-weight:900;letter-spacing:-.03em;margin:14px 0 12px}
+.hero mark{background:linear-gradient(transparent 58%,var(--sun) 58%);color:inherit;padding:0 2px}
+.lead{color:var(--mute);line-height:1.75;font-size:14.5px;margin:0 0 22px;font-weight:500}
+.card{background:var(--paper);border:var(--bd);border-radius:20px;box-shadow:var(--sh);padding:16px 16px 18px;margin-bottom:18px}
+.card h3{margin:0 0 14px;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:900}
+.num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:13px}
+
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.step-btn{width:56px;height:56px;border-radius:16px;border:var(--bd);background:var(--sun);font-size:28px;font-weight:900;
+  box-shadow:3px 3px 0 var(--ink);cursor:pointer;line-height:1}
+.step-btn:active{transform:translate(3px,3px);box-shadow:none}
+.step-btn:disabled{opacity:.35}
+.big{flex:1;text-align:center}
+.big .n{font-size:56px;font-weight:900;line-height:1;letter-spacing:-.04em}
+.faces{display:flex;justify-content:center;gap:6px;margin-top:10px;min-height:22px}
+.faces i{width:20px;height:20px;border-radius:50%;border:2px solid var(--ink);animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.unit{font-size:13px;color:var(--mute);font-weight:700;margin-top:6px}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.opt{border:var(--bd);background:var(--paper);border-radius:14px;padding:13px 8px;font-size:14px;font-weight:800;cursor:pointer;text-align:center;line-height:1.3}
+.opt .ic{display:block;font-size:22px;margin-bottom:3px}
+.opt.sel{background:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+select{width:100%;border:var(--bd);background:var(--paper);border-radius:14px;padding:13px 14px;font-size:15.5px;font-weight:700;color:var(--ink);
+  appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
+  background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.hint{font-size:12px;color:var(--mute);margin:10px 2px 0;line-height:1.6;font-weight:600}
+
+.hist-btn{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:var(--bd);
+  border-radius:16px;padding:14px 16px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:var(--sh);margin-bottom:18px;color:var(--ink)}
+.hist-btn:active{transform:translate(4px,4px);box-shadow:none}
+.bd{min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:var(--pink);border:2px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:900}
+.bd[hidden]{display:none}
+
+.agree{display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.7;cursor:pointer;font-weight:600;margin-bottom:16px}
+.agree input{width:22px;height:22px;margin-top:1px;accent-color:var(--indigo);flex:none}
+.agree a{color:var(--indigo);font-weight:800}
+.go{width:100%;border:var(--bd);border-radius:18px;padding:18px;font-size:18px;font-weight:900;cursor:pointer;
+  background:var(--indigo);color:#fff;box-shadow:var(--sh);letter-spacing:.02em}
+.go:active{transform:translate(4px,4px);box-shadow:none}
+.go:disabled{background:#c9c5d6;color:#fff;box-shadow:none;transform:none;cursor:not-allowed}
+.foot{color:var(--mute);font-size:12px;text-align:center;line-height:1.8;margin-top:18px;font-weight:600}
+
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.orbit{display:flex;gap:10px}
+.orbit i{width:26px;height:26px;border-radius:50%;border:var(--bd);animation:bob 1.1s infinite ease-in-out}
+.orbit i:nth-child(1){background:var(--sun)}
+.orbit i:nth-child(2){background:var(--pink);animation-delay:.15s}
+.orbit i:nth-child(3){background:var(--mint);animation-delay:.3s}
+.orbit i:nth-child(4){background:var(--sky);animation-delay:.45s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.wt{font-size:22px;font-weight:900;letter-spacing:-.01em}
+.ws{color:var(--mute);font-size:14px;line-height:1.7;font-weight:600;white-space:pre-line}
+.ghost{background:var(--paper);color:var(--ink);border:var(--bd);border-radius:14px;padding:12px 22px;font-size:15px;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.ghost:active{transform:translate(3px,3px);box-shadow:none}
+
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--paper);border-bottom:var(--bd)}
+.htitle{font-weight:900;font-size:17px;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back{width:42px;height:38px;background:var(--sun);border:var(--bd);border-radius:12px;font-size:18px;font-weight:900;cursor:pointer}
+.crew{display:flex;flex-wrap:wrap;gap:6px}
+.av{display:flex;align-items:center;gap:5px;border:2px solid var(--ink);border-radius:99px;padding:3px 10px 3px 4px;font-size:13px;font-weight:900}
+.av span{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px}
+.av.me{box-shadow:2px 2px 0 var(--ink)}
+.av.gone{opacity:.35;text-decoration:line-through}
+.exit{background:var(--pink);color:var(--ink);border:var(--bd);border-radius:12px;padding:8px 14px;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap}
+.log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
+.sys{align-self:center;font-size:12.5px;font-weight:700;background:var(--sun);border:2px solid var(--ink);border-radius:10px;padding:6px 12px;text-align:center;max-width:92%}
+.sys.warn{background:var(--pink)}
+.msg{max-width:82%;display:flex;flex-direction:column;gap:4px}
+.msg.mine{align-self:flex-end;align-items:flex-end}
+.who{font-size:12px;font-weight:900;display:flex;align-items:center;gap:5px}
+.who span{width:18px;height:18px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:10px}
+.bubble{padding:10px 14px;border:var(--bd);border-radius:16px 16px 16px 4px;background:var(--paper);box-shadow:3px 3px 0 var(--ink);
+  line-height:1.55;font-size:15.5px;font-weight:500;white-space:pre-wrap;word-break:break-word}
+.msg.mine .bubble{background:var(--indigo);color:#fff;border-radius:16px 16px 4px 16px}
+.time{font-size:11px;color:var(--mute);font-weight:700}
+.bar{display:flex;gap:10px;padding:12px 14px;background:var(--paper);border-top:var(--bd)}
+.bar input{flex:1;min-width:0;background:var(--bg);color:var(--ink);border:var(--bd);border-radius:14px;padding:13px 14px;font-size:16px;font-weight:600;outline:none}
+.bar input:focus{background:#fff;box-shadow:3px 3px 0 var(--indigo)}
+.send{background:var(--sun);color:var(--ink);border:var(--bd);border-radius:14px;padding:0 20px;font-weight:900;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.send:active{transform:translate(3px,3px);box-shadow:none}
+.bar input:disabled,.send:disabled{opacity:.4}
+.again{align-self:center}
+
+/* history list */
+.list{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px;max-width:560px;width:100%;margin:0 auto}
+.note{font-size:12px;color:var(--mute);font-weight:600;line-height:1.7;text-align:center;padding:0 6px}
+.empty{margin:auto;text-align:center;color:var(--mute);font-weight:700;line-height:1.8;padding:30px}
+.row{display:flex;align-items:center;gap:12px;background:var(--paper);border:var(--bd);border-radius:16px;box-shadow:3px 3px 0 var(--ink);padding:12px;cursor:pointer;text-align:left;width:100%;color:var(--ink)}
+.row:active{transform:translate(3px,3px);box-shadow:none}
+.row .face{width:44px;height:44px;border-radius:50%;border:var(--bd);display:grid;place-items:center;font-size:22px;flex:none}
+.row .mid{flex:1;min-width:0}
+.row .nm{font-weight:900;font-size:15px}
+.row .sub{font-size:13px;color:var(--mute);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.row.blocked{opacity:.5}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%) translateY(-120px);transition:transform .3s;
+  background:var(--sun);border:var(--bd);border-radius:14px;box-shadow:var(--sh);padding:10px 16px;font-weight:900;font-size:14px;z-index:9;max-width:90vw;cursor:pointer}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- HOME -->
+<section id="s-home" class="screen on">
+  <div class="top">
+    <div class="logo"><div class="mark">m</div>More talk</div>
+    <div class="tools">
+      <div class="lang"><button data-l="ja">日本語</button><button data-l="en">EN</button></div>
+      <div class="pill off" id="pill1"><b></b><span>--</span></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <h1 class="hero" id="hero"></h1>
+    <p class="lead" data-i="lead"></p>
+
+    <div class="card">
+      <h3><span class="num">1</span><span data-i="q_size"></span></h3>
+      <div class="stepper">
+        <button class="step-btn" id="minus" aria-label="-">−</button>
+        <div class="big">
+          <div class="n" id="n">3</div>
+          <div class="unit" id="unit"></div>
+          <div class="faces" id="faces"></div>
+        </div>
+        <button class="step-btn" id="plus" aria-label="+">+</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="num">2</span><span data-i="q_country"></span></h3>
+      <div class="opts">
+        <button class="opt sel" data-w="ANY"><span class="ic">🌍</span><span data-i="any"></span></button>
+        <button class="opt" data-w="SAME"><span class="ic">🏠</span><span data-i="same"></span></button>
+      </div>
+      <select id="pick"></select>
+      <p class="hint" data-i="hint_country"></p>
+    </div>
+
+    <button class="hist-btn" id="histBtn"><span>🕘 <span data-i="hist"></span></span><span class="bd" id="bd" hidden>0</span></button>
+
+    <label class="agree">
+      <input type="checkbox" id="agree">
+      <span id="agreeText"></span>
+    </label>
+    <button class="go" id="start" disabled data-i="start"></button>
+    <p class="foot" id="foot"></p>
+  </div>
+</section>
+
+<!-- WAITING -->
+<section id="s-wait" class="screen">
+  <div class="top">
+    <div class="logo"><div class="mark">m</div>More talk</div>
+    <div class="pill" id="pill2"><b></b><span>--</span></div>
+  </div>
+  <div class="center">
+    <div class="orbit"><i></i><i></i><i></i><i></i></div>
+    <div class="wt" id="waitText"></div>
+    <div class="ws" id="waitSub"></div>
+    <button class="ghost" id="cancel" data-i="cancel"></button>
+  </div>
+</section>
+
+<!-- CHAT -->
+<section id="s-chat" class="screen">
+  <div class="chead">
+    <div class="crew" id="crew"></div>
+    <button class="exit" id="exit" data-i="exit"></button>
+  </div>
+  <div class="log" id="log"></div>
+  <div class="bar">
+    <input id="text" maxlength="300" autocomplete="off" enterkeyhint="send">
+    <button class="send" id="send" data-i="send"></button>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="s-hist" class="screen">
+  <div class="chead">
+    <button class="back" id="histBack">←</button>
+    <div class="htitle" data-i="hist"></div>
+    <span style="width:42px"></span>
+  </div>
+  <div class="list" id="histList"></div>
+</section>
+
+<!-- THREAD (DM) -->
+<section id="s-thread" class="screen">
+  <div class="chead">
+    <button class="back" id="thBack">←</button>
+    <div class="htitle" id="thTitle"></div>
+    <button class="exit" id="thBlock"></button>
+  </div>
+  <div class="log" id="thLog"></div>
+  <div class="bar">
+    <input id="thText" maxlength="300" autocomplete="off" enterkeyhint="send">
+    <button class="send" id="thSend" data-i="send"></button>
+  </div>
+</section>
+
+<script>
+const I18N = {
+  ja: {
+    hero: 'もっと、<mark>誰か</mark>と<br>話そう。',
+    lead: '人数と相手の国を選んで、ワンタップでランダムにマッチ。登録なし・テキストだけの匿名チャットです。',
+    q_size: '何人で話す？', q_country: 'どこの国の人と？',
+    unit: '人（あなたを含む）', any: 'どこでもOK', same: '自分と同じ国',
+    pick_ph: '国を指定する…',
+    hint_country: '国を絞るほど、マッチングに時間がかかることがあります。',
+    agree: '<a href="#">利用規約</a>と<a href="#">プライバシーポリシー</a>に同意します（18歳以上）',
+    start: 'チャットをはじめる',
+    foot: 'チャットのメッセージは保存されません。<br>履歴から送ったメッセージは、相手がオフラインの間だけ最大7日間サーバーに一時保管されます。<br>本名・連絡先・住所などは送らないでください。',
+    wait_title: '{n}人でつながる相手をさがし中…',
+    wait_any: 'どこの国の人とでもつなぎます。', wait_same: '同じ国の人とつなぎます。', wait_pick: '{c}の人とつなぎます。',
+    wait_hint: 'この画面のままお待ちください。',
+    cancel: 'やめる', exit: '退出', send: '送信',
+    ph: 'メッセージを入力', ph_end: 'チャットは終了しました',
+    online: '{n}人オンライン', offline: 'オフライン',
+    region: 'お住まいの地域からはご利用いただけません。',
+    matched: '{n}人がつながりました（あなたは {me}）', others: '相手の国：{c}',
+    left: '{who}さんが退出しました（残り{n}人）', ended: '相手がいなくなりました',
+    again: '次をさがす', lost: '接続が切れました', reconnect: '最初に戻る', you: 'あなた',
+    hist: '履歴', hist_empty: 'まだ誰とも話していません。<br>チャットで話した人がここに並びます。',
+    hist_note: '話した人にあとからメッセージを送れます。気に入らない相手はブロックできます。',
+    met_on: '{d} に会話', no_msg: 'メッセージなし',
+    block: 'ブロック', unblock: '解除', blocked_tag: 'ブロック中',
+    confirm_block: 'この人をブロックしますか？相手からのメッセージは届かなくなります。',
+    blocked_note: 'ブロック中です。解除するとメッセージを送れます。',
+    dm_ph: 'メッセージを送る',
+    dm_notmet: 'この相手にはメッセージを送れません。', dm_full: '相手の受信箱がいっぱいです。', dm_rate: '少し間をあけてください。', dm_bad: '送信できませんでした。',
+    new_msg: '新着メッセージ', auth_err: '認証エラーが起きました。ページを再読み込みしてください。',
+    you_are: 'あなた'
+  },
+  en: {
+    hero: 'Talk to<br><mark>more</mark> people.',
+    lead: 'Pick the group size and where they\'re from, then tap once to get matched at random. No sign-up, text-only, anonymous.',
+    q_size: 'How many people?', q_country: 'Where are they from?',
+    unit: 'people (including you)', any: 'Anywhere', same: 'My country',
+    pick_ph: 'Pick a country…',
+    hint_country: 'The narrower you go, the longer matching may take.',
+    agree: 'I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a> (18+)',
+    start: 'Start chatting',
+    foot: 'Chat messages are never stored.<br>Messages sent from History are held on our server for up to 7 days only while the other person is offline.<br>Don\'t share your real name, contacts or address.',
+    wait_title: 'Looking for {n} people to chat with…',
+    wait_any: 'Matching with people from anywhere.', wait_same: 'Matching with people from your country.', wait_pick: 'Matching with people from {c}.',
+    wait_hint: 'Please keep this screen open.',
+    cancel: 'Cancel', exit: 'Leave', send: 'Send',
+    ph: 'Type a message', ph_end: 'This chat has ended',
+    online: '{n} online', offline: 'Offline',
+    region: 'This service isn\'t available in your region.',
+    matched: '{n} people connected (you are {me})', others: 'From: {c}',
+    left: '{who} left ({n} remaining)', ended: 'Everyone else has left',
+    again: 'Find new people', lost: 'Connection lost', reconnect: 'Back to start', you: 'you',
+    hist: 'History', hist_empty: 'No one yet.<br>People you chat with will show up here.',
+    hist_note: 'You can message people you\'ve talked to later. Block anyone you don\'t want to hear from.',
+    met_on: 'Met {d}', no_msg: 'No messages yet',
+    block: 'Block', unblock: 'Unblock', blocked_tag: 'Blocked',
+    confirm_block: 'Block this person? You won\'t receive their messages anymore.',
+    blocked_note: 'Blocked. Unblock to send messages.',
+    dm_ph: 'Send a message',
+    dm_notmet: 'You can\'t message this person.', dm_full: 'Their inbox is full.', dm_rate: 'Please slow down a little.', dm_bad: 'Couldn\'t send.',
+    new_msg: 'New message', auth_err: 'Authentication error. Please reload the page.',
+    you_are: 'you'
+  }
+};
+const CODES = ['JP','KR','TW','CN','HK','TH','VN','KH','PH','ID','MY','SG','IN','US','CA','MX','BR','GB','DE','FR','ES','IT','AU','NZ'];
+const COLORS = ['#ffd84d','#ff7ab6','#3ddc97','#7cc4ff','#ff9f5a','#c4a7ff'];
+
+const $ = s => document.querySelector(s);
+const flag = c => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt())) : '🌐';
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const hex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+let lang = (() => {
+  const s = LS.get('mt-lang', null); if (s === 'ja' || s === 'en') return s;
+  return (navigator.language || 'en').toLowerCase().startsWith('ja') ? 'ja' : 'en';
+})();
+const t = (k, p = {}) => { let s = I18N[lang][k] ?? k; for (const x in p) s = s.split('{' + x + '}').join(p[x]); return s; };
+const cname = c => { try { return new Intl.DisplayNames([lang], { type: 'region' }).of(c); } catch (e) { return c; } };
+const dfmt = ts => new Date(ts).toLocaleDateString(lang === 'ja' ? 'ja-JP' : 'en-US', { month: 'short', day: 'numeric' });
+const tfmt = ts => new Date(ts).toLocaleTimeString(lang === 'ja' ? 'ja-JP' : 'en-US', { hour: '2-digit', minute: '2-digit' });
+
+/* ---------- identity & contacts (この端末のlocalStorageに保存) ---------- */
+let ident = LS.get('mt-id', null);
+if (!ident) { ident = { pub: hex(16), token: hex(32) }; LS.set('mt-id', ident); }
+let contacts = LS.get('mt-contacts', {});
+function saveContacts(){
+  const arr = Object.values(contacts).sort((a, b) => b.last - a.last);
+  arr.slice(100).forEach(c => delete contacts[c.pub]);
+  LS.set('mt-contacts', contacts);
+}
+const colorOf = pub => parseInt(pub.slice(0, 2), 16) % 6;
+const nameOf = c => `${flag(c.country)} #${c.pub.slice(0, 4)}`;
+
+let ws = null, authed = false, queue = [], retry = null;
+let size = 3, want = 'ANY', myCountry = 'XX', me = -1, members = [], lastOnline = null, curThread = null;
+
+/* ---------- i18n ---------- */
+function applyLang(){
+  document.documentElement.lang = lang;
+  $('#hero').innerHTML = t('hero');
+  document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
+  $('#agreeText').innerHTML = t('agree');
+  $('#foot').innerHTML = t('foot');
+  $('#unit').textContent = t('unit');
+  $('#thText').placeholder = t('dm_ph');
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  buildPick(); renderOnline(); renderBadge();
+  if ($('#s-chat').classList.contains('on')) renderCrew();
+  $('#text').placeholder = $('#text').disabled ? t('ph_end') : t('ph');
+  if ($('#s-hist').classList.contains('on')) renderHist();
+  if ($('#s-thread').classList.contains('on')) renderThread();
+}
+document.querySelector('.lang').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  lang = b.dataset.l; LS.set('mt-lang', lang); applyLang();
+});
+
+/* ---------- home controls ---------- */
+function buildPick(){
+  const sel = $('#pick'); sel.innerHTML = '';
+  const ph = document.createElement('option'); ph.value = ''; ph.textContent = t('pick_ph'); sel.appendChild(ph);
+  CODES.map(c => [c, cname(c)]).sort((a, b) => a[1].localeCompare(b[1], lang))
+    .forEach(([c, n]) => { const o = document.createElement('option'); o.value = c; o.textContent = `${flag(c)}  ${n}`; sel.appendChild(o); });
+  if (/^[A-Z]{2}$/.test(want)) sel.value = want;
+  sel.classList.toggle('sel', /^[A-Z]{2}$/.test(want));
+}
+function renderSize(){
+  $('#n').textContent = size;
+  $('#minus').disabled = size <= 2; $('#plus').disabled = size >= 5;
+  const f = $('#faces'); f.innerHTML = '';
+  for (let i = 0; i < size; i++) { const d = document.createElement('i'); d.style.background = COLORS[i]; f.appendChild(d); }
+}
+$('#minus').onclick = () => { if (size > 2) { size--; renderSize(); } };
+$('#plus').onclick = () => { if (size < 5) { size++; renderSize(); } };
+document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+  want = b.dataset.w;
+  document.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
+  $('#pick').value = ''; $('#pick').classList.remove('sel');
+}));
+$('#pick').addEventListener('change', e => {
+  if (!e.target.value) return;
+  want = e.target.value;
+  document.querySelectorAll('.opt').forEach(x => x.classList.remove('sel'));
+  e.target.classList.add('sel');
+});
+$('#agree').addEventListener('change', e => { $('#start').disabled = !e.target.checked; });
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+function renderOnline(){
+  const ok = lastOnline !== null;
+  ['#pill1', '#pill2'].forEach(p => {
+    $(p).classList.toggle('off', !ok);
+    $(p + ' span').textContent = ok ? t('online', { n: lastOnline }) : t('offline');
+  });
+}
+function renderBadge(){
+  const n = Object.values(contacts).reduce((s, c) => s + (c.unread || 0), 0);
+  $('#bd').hidden = n === 0; $('#bd').textContent = n;
+}
+let toastTimer = null;
+function toast(txt, onclick){
+  const el = $('#toast'); el.textContent = txt; el.onclick = onclick || null; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('on'), 3500);
+}
+
+/* ---------- network ---------- */
+function connect(){
+  if (ws && ws.readyState <= 1) return;
+  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'auth', pub: ident.pub, token: ident.token }));
+  ws.onmessage = e => handle(JSON.parse(e.data));
+  ws.onclose = () => {
+    authed = false; lastOnline = null; renderOnline();
+    if ($('#s-chat').classList.contains('on') && !$('#text').disabled) {
+      sys($('#log'), t('lost'), true); lock(true); againBtn(t('reconnect'), () => show('s-home'));
+    } else if ($('#s-wait').classList.contains('on')) show('s-home');
+    clearTimeout(retry); retry = setTimeout(connect, 3000);
+  };
+}
+function ready(fn){ if (authed) fn(); else { queue.push(fn); connect(); } }
+const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
+
+function join(){
+  $('#waitText').textContent = t('wait_title', { n: size });
+  const who = want === 'ANY' ? t('wait_any') : want === 'SAME' ? t('wait_same') : t('wait_pick', { c: `${flag(want)} ${cname(want)}` });
+  $('#waitSub').textContent = who + '\n' + t('wait_hint');
+  show('s-wait');
+  ready(() => send({ t: 'join', size, want }));
+}
+$('#start').onclick = join;
+$('#cancel').onclick = () => { send({ t: 'cancel' }); show('s-home'); };
+
+function handle(m){
+  if (m.t === 'hello') myCountry = m.country;
+  else if (m.t === 'authed') { authed = true; queue.splice(0).forEach(f => f()); }
+  else if (m.t === 'online') { lastOnline = m.n; renderOnline(); }
+  else if (m.t === 'error') {
+    if (m.code === 'auth') alert(t('auth_err'));
+    else { alert(t('region')); show('s-home'); }
+  }
+  else if (m.t === 'matched') startChat(m);
+  else if (m.t === 'msg') addMsg(m.from, m.text);
+  else if (m.t === 'left') {
+    const l = members.find(x => x.label === m.who); if (l) l.gone = true;
+    renderCrew(); sys($('#log'), t('left', { who: m.who, n: m.remaining }));
+  } else if (m.t === 'ended') {
+    members.forEach((x, i) => { if (i !== me) x.gone = true; }); renderCrew();
+    sys($('#log'), t('ended'), true); lock(true); againBtn(t('again'), join);
+  }
+  else if (m.t === 'dm') receiveDm(m);
+  else if (m.t === 'inbox') m.items.forEach(receiveDm);
+  else if (m.t === 'dm_ok') {
+    const c = contacts[m.to]; if (!c) return;
+    c.msgs.push({ me: true, text: m.text, ts: m.ts }); c.last = m.ts;
+    if (c.msgs.length > 200) c.msgs.splice(0, c.msgs.length - 200);
+    saveContacts();
+    if (curThread === m.to) renderThread();
+  }
+  else if (m.t === 'dm_fail') {
+    const key = { notmet: 'dm_notmet', full: 'dm_full', rate: 'dm_rate' }[m.reason] || 'dm_bad';
+    if ($('#s-thread').classList.contains('on')) sys($('#thLog'), t(key), true);
+  }
+}
+
+/* ---------- chat room ---------- */
+function startChat(m){
+  me = m.you; members = m.members.map(x => ({ ...x }));
+  const now = Date.now();
+  members.forEach((x, i) => {
+    if (i === me || !x.pub) return;
+    const c = contacts[x.pub] || (contacts[x.pub] = { pub: x.pub, msgs: [], unread: 0, blocked: false });
+    c.country = x.country; c.met = now; c.last = Math.max(c.last || 0, now);
+  });
+  saveContacts(); renderBadge();
+  $('#log').innerHTML = ''; lock(false); renderCrew(); show('s-chat');
+  sys($('#log'), t('matched', { n: members.length, me: members[me].label }));
+  const cs = [...new Set(members.filter((_, i) => i !== me).map(x => x.country))].map(c => `${flag(c)} ${cname(c)}`).join(' · ');
+  sys($('#log'), t('others', { c: cs }));
+  $('#text').focus();
+}
+function renderCrew(){
+  const box = $('#crew'); box.innerHTML = '';
+  members.forEach((x, i) => {
+    const c = document.createElement('div');
+    c.className = 'av' + (i === me ? ' me' : '') + (x.gone ? ' gone' : '');
+    c.style.background = COLORS[i % 6] + '55';
+    const dot = document.createElement('span'); dot.style.background = COLORS[i % 6]; dot.textContent = x.label;
+    c.appendChild(dot);
+    c.appendChild(document.createTextNode(flag(x.country) + (i === me ? ' ' + t('you') : '')));
+    box.appendChild(c);
+  });
+}
+function endScroll(el){ el.scrollTop = el.scrollHeight; }
+function sys(el, txt, warn){
+  const d = document.createElement('div'); d.className = 'sys' + (warn ? ' warn' : ''); d.textContent = txt;
+  el.appendChild(d); endScroll(el);
+}
+function addMsg(from, text){
+  const mine = from === me;
+  const w = document.createElement('div'); w.className = 'msg' + (mine ? ' mine' : '');
+  if (!mine) {
+    const who = document.createElement('div'); who.className = 'who';
+    const x = members[from];
+    const dot = document.createElement('span'); dot.style.background = COLORS[from % 6]; dot.textContent = x ? x.label : '?';
+    who.appendChild(dot); who.appendChild(document.createTextNode(x ? flag(x.country) : ''));
+    w.appendChild(who);
+  }
+  const b = document.createElement('div'); b.className = 'bubble'; b.textContent = text;
+  w.appendChild(b); $('#log').appendChild(w); endScroll($('#log'));
+}
+function againBtn(label, fn){
+  const b = document.createElement('button'); b.className = 'ghost again'; b.textContent = label; b.onclick = fn;
+  $('#log').appendChild(b); endScroll($('#log'));
+}
+function lock(v){ $('#text').disabled = v; $('#send').disabled = v; $('#text').placeholder = v ? t('ph_end') : t('ph'); }
+function submit(){
+  const v = $('#text').value.trim(); if (!v) return;
+  send({ t: 'msg', text: v }); $('#text').value = '';
+}
+$('#send').onclick = submit;
+$('#text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(); } });
+$('#exit').onclick = () => { send({ t: 'leave' }); show('s-home'); };
+
+/* ---------- history & DM ---------- */
+function receiveDm(m){
+  let c = contacts[m.from];
+  if (!c) c = contacts[m.from] = { pub: m.from, country: 'XX', msgs: [], unread: 0, blocked: false, met: m.ts };
+  if (c.blocked) return;
+  c.msgs.push({ me: false, text: m.text, ts: m.ts }); c.last = m.ts;
+  if (c.msgs.length > 200) c.msgs.splice(0, c.msgs.length - 200);
+  const viewing = curThread === m.from && $('#s-thread').classList.contains('on');
+  if (!viewing) { c.unread = (c.unread || 0) + 1; toast(`💬 ${nameOf(c)} · ${t('new_msg')}`, () => openThread(m.from)); }
+  saveContacts(); renderBadge();
+  if (viewing) renderThread();
+  else if ($('#s-hist').classList.contains('on')) renderHist();
+}
+function renderHist(){
+  const list = $('#histList'); list.innerHTML = '';
+  const arr = Object.values(contacts).sort((a, b) => (b.last || 0) - (a.last || 0));
+  if (!arr.length) { const e = document.createElement('div'); e.className = 'empty'; e.innerHTML = t('hist_empty'); list.appendChild(e); return; }
+  const note = document.createElement('div'); note.className = 'note'; note.textContent = t('hist_note'); list.appendChild(note);
+  arr.forEach(c => {
+    const r = document.createElement('button'); r.className = 'row' + (c.blocked ? ' blocked' : '');
+    const face = document.createElement('div'); face.className = 'face'; face.style.background = COLORS[colorOf(c.pub)]; face.textContent = flag(c.country);
+    const mid = document.createElement('div'); mid.className = 'mid';
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = `#${c.pub.slice(0, 4)}` + (c.blocked ? ` · ${t('blocked_tag')}` : '');
+    const last = c.msgs[c.msgs.length - 1];
+    const sub = document.createElement('div'); sub.className = 'sub';
+    sub.textContent = last ? `${last.me ? '→ ' : ''}${last.text}` : `${t('met_on', { d: dfmt(c.met || c.last || Date.now()) })} · ${t('no_msg')}`;
+    mid.appendChild(nm); mid.appendChild(sub);
+    r.appendChild(face); r.appendChild(mid);
+    if (c.unread) { const b = document.createElement('span'); b.className = 'bd'; b.textContent = c.unread; r.appendChild(b); }
+    r.onclick = () => openThread(c.pub);
+    list.appendChild(r);
+  });
+}
+function openThread(pub){
+  const c = contacts[pub]; if (!c) return;
+  curThread = pub; c.unread = 0; saveContacts(); renderBadge();
+  renderThread(); show('s-thread'); $('#thText').focus();
+}
+function renderThread(){
+  const c = contacts[curThread]; if (!c) return;
+  $('#thTitle').textContent = nameOf(c);
+  $('#thBlock').textContent = c.blocked ? t('unblock') : t('block');
+  const log = $('#thLog'); log.innerHTML = '';
+  sys(log, t('met_on', { d: dfmt(c.met || c.last || Date.now()) }));
+  if (c.blocked) sys(log, t('blocked_note'), true);
+  c.msgs.forEach(m => {
+    const w = document.createElement('div'); w.className = 'msg' + (m.me ? ' mine' : '');
+    const b = document.createElement('div'); b.className = 'bubble'; b.textContent = m.text;
+    const tm = document.createElement('div'); tm.className = 'time'; tm.textContent = `${dfmt(m.ts)} ${tfmt(m.ts)}`;
+    w.appendChild(b); w.appendChild(tm); log.appendChild(w);
+  });
+  $('#thText').disabled = c.blocked; $('#thSend').disabled = c.blocked;
+  endScroll(log);
+}
+function sendDm(){
+  const c = contacts[curThread]; if (!c || c.blocked) return;
+  const v = $('#thText').value.trim(); if (!v) return;
+  ready(() => send({ t: 'dm', to: curThread, text: v }));
+  $('#thText').value = '';
+}
+$('#thSend').onclick = sendDm;
+$('#thText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendDm(); } });
+$('#thBlock').onclick = () => {
+  const c = contacts[curThread]; if (!c) return;
+  if (!c.blocked) {
+    if (!confirm(t('confirm_block'))) return;
+    c.blocked = true; ready(() => send({ t: 'block', pub: c.pub }));
+  } else {
+    c.blocked = false; ready(() => send({ t: 'unblock', pub: c.pub }));
+  }
+  saveContacts(); renderThread();
+};
+$('#histBtn').onclick = () => { renderHist(); show('s-hist'); };
+$('#histBack').onclick = () => show('s-home');
+$('#thBack').onclick = () => { curThread = null; renderHist(); show('s-hist'); };
+
+/* ---------- init ---------- */
+renderSize();
+applyLang();
+connect();
+</script>
+</body>
+</html>

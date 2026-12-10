@@ -1,0 +1,254 @@
+// More talk : group-size / country-select anonymous text chat + history DMs
+// Cloudflare Workers + Durable Object (WebSocket Hibernation)
+
+const LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const MIN_SIZE = 2;
+const MAX_SIZE = 5;
+const MAX_TEXT = 300;
+const MIN_INTERVAL_MS = 400;
+const DM_INTERVAL_MS = 800;
+const INBOX_MAX = 50;                    // 相手がオフライン中に溜められる最大件数
+const INBOX_TTL_MS = 7 * 24 * 3600 * 1000; // 7日で破棄
+const HEX32 = /^[a-f0-9]{32}$/;
+const HEX64 = /^[a-f0-9]{64}$/;
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (url.pathname === '/ws') {
+      if (req.headers.get('Upgrade') !== 'websocket') {
+        return new Response('Expected WebSocket', { status: 426 });
+      }
+      const country = (req.cf && req.cf.country) || 'XX';
+      const stub = env.MATCHER.get(env.MATCHER.idFromName('main'));
+      const fwd = new Request(req);
+      fwd.headers.set('x-country', country);
+      return stub.fetch(fwd);
+    }
+    return env.ASSETS.fetch(req);
+  },
+};
+
+async function sha256hex(s) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+export class Matcher {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+  }
+
+  async fetch(req) {
+    const country = req.headers.get('x-country') || 'XX';
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.state.acceptWebSocket(server);
+
+    const allowed = (this.env.ALLOWED_COUNTRIES || '')
+      .split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+    if (allowed.length && !allowed.includes(country)) {
+      server.send(JSON.stringify({ t: 'error', code: 'region' }));
+      server.close(1008, 'region');
+      return new Response(null, { status: 101, webSocket: client });
+    }
+
+    server.serializeAttachment({ country, st: 'idle', last: 0, authed: false, pub: null });
+    server.send(JSON.stringify({ t: 'hello', country }));
+    this.broadcastOnline();
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  // ---------- helpers ----------
+  att(ws) { return ws.deserializeAttachment() || { country: 'XX', st: 'idle', last: 0, authed: false }; }
+  setAtt(ws, patch) { ws.serializeAttachment({ ...this.att(ws), ...patch }); }
+  send(ws, obj) { try { ws.send(JSON.stringify(obj)); } catch (_) {} }
+
+  broadcastOnline() {
+    const all = this.state.getWebSockets();
+    const n = all.length;
+    for (const s of all) this.send(s, { t: 'online', n });
+  }
+
+  roomMembers(room, exclude) {
+    return this.state.getWebSockets()
+      .filter(s => s !== exclude && this.att(s).room === room)
+      .sort((x, y) => this.att(x).label - this.att(y).label);
+  }
+
+  compatible(a, b) {
+    if (a.pub && a.pub === b.pub) return false; // 同一人物同士はマッチさせない
+    const okA = a.want === 'ANY' || a.want === b.country;
+    const okB = b.want === 'ANY' || b.want === a.country;
+    return okA && okB;
+  }
+
+  // ---------- auth（匿名ID：pub=公開ID / token=本人だけが知る秘密） ----------
+  async auth(ws, m) {
+    const pub = String(m.pub || '');
+    const token = String(m.token || '');
+    if (!HEX32.test(pub) || !HEX64.test(token)) { this.send(ws, { t: 'error', code: 'auth' }); return; }
+    const h = await sha256hex(token);
+    const key = 'tok:' + pub;
+    const stored = await this.state.storage.get(key);
+    if (!stored) await this.state.storage.put(key, h);
+    else if (stored !== h) { this.send(ws, { t: 'error', code: 'auth' }); return; }
+
+    this.setAtt(ws, { pub, authed: true });
+    this.send(ws, { t: 'authed' });
+
+    // オフライン中に届いたメッセージを配達
+    const items = await this.state.storage.list({ prefix: `inbox:${pub}:`, limit: 100 });
+    if (items.size) {
+      const now = Date.now();
+      const keys = [], out = [];
+      for (const [k, v] of items) {
+        keys.push(k);
+        if (now - v.ts < INBOX_TTL_MS) out.push(v);
+      }
+      await this.state.storage.delete(keys);
+      if (out.length) this.send(ws, { t: 'inbox', items: out });
+    }
+  }
+
+  // ---------- matching ----------
+  async tryMatch(ws) {
+    const me = this.att(ws);
+    const waiting = this.state.getWebSockets()
+      .map(s => ({ s, a: this.att(s) }))
+      .filter(x => x.s !== ws && x.a.st === 'wait' && x.a.size === me.size)
+      .sort((x, y) => x.a.since - y.a.since);
+
+    const group = [{ s: ws, a: me }];
+    for (const cand of waiting) {
+      if (group.every(g => this.compatible(g.a, cand.a))) group.push(cand);
+      if (group.length === me.size) break;
+    }
+    if (group.length < me.size) return false;
+
+    const room = crypto.randomUUID();
+    group.forEach((g, i) => this.setAtt(g.s, { st: 'room', room, label: i }));
+
+    // 「同じ部屋で話した」関係を記録（履歴DMの許可条件）
+    const met = {};
+    const now = Date.now();
+    for (const x of group) for (const y of group) {
+      if (x !== y && x.a.pub && y.a.pub) met[`met:${x.a.pub}:${y.a.pub}`] = now;
+    }
+    await this.state.storage.put(met);
+
+    const members = group.map((g, i) => ({ label: LABELS[i], idx: i, country: g.a.country, pub: g.a.pub }));
+    group.forEach((g, i) => this.send(g.s, { t: 'matched', you: i, members }));
+    return true;
+  }
+
+  leaveRoom(ws) {
+    const a = this.att(ws);
+    if (a.st !== 'room') { this.setAtt(ws, { st: 'idle' }); return; }
+    const room = a.room;
+    this.setAtt(ws, { st: 'idle', room: null, label: null });
+    const rest = this.roomMembers(room, ws);
+    if (rest.length < 2) {
+      for (const s of rest) {
+        this.setAtt(s, { st: 'idle', room: null, label: null });
+        this.send(s, { t: 'ended', who: LABELS[a.label] });
+      }
+    } else {
+      for (const s of rest) this.send(s, { t: 'left', who: LABELS[a.label], remaining: rest.length });
+    }
+  }
+
+  // ---------- DM ----------
+  async dm(ws, a, m) {
+    const to = String(m.to || '');
+    const text = String(m.text || '').trim().slice(0, MAX_TEXT);
+    const fail = reason => this.send(ws, { t: 'dm_fail', to, reason });
+    if (!HEX32.test(to) || !text) return fail('bad');
+
+    const now = Date.now();
+    if (now - (a.lastDm || 0) < DM_INTERVAL_MS) return fail('rate');
+    this.setAtt(ws, { lastDm: now });
+
+    const [met, blocked] = await Promise.all([
+      this.state.storage.get(`met:${a.pub}:${to}`),
+      this.state.storage.get(`blk:${to}:${a.pub}`),
+    ]);
+    if (!met) return fail('notmet');
+    // ブロックされている場合は送信者には成功に見せて黙って破棄
+    if (blocked) return this.send(ws, { t: 'dm_ok', to, text, ts: now });
+
+    const msg = { from: a.pub, text, ts: now };
+    const targets = this.state.getWebSockets().filter(s => s !== ws && this.att(s).pub === to);
+    if (targets.length) {
+      for (const s of targets) this.send(s, { t: 'dm', ...msg });
+    } else {
+      const existing = await this.state.storage.list({ prefix: `inbox:${to}:`, limit: INBOX_MAX });
+      if (existing.size >= INBOX_MAX) return fail('full');
+      const rand = crypto.randomUUID().slice(0, 8);
+      await this.state.storage.put(`inbox:${to}:${String(now).padStart(13, '0')}:${rand}`, msg);
+    }
+    this.send(ws, { t: 'dm_ok', to, text, ts: now });
+  }
+
+  // ---------- hibernation handlers ----------
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== 'string' || raw.length > 2000) return;
+    let m;
+    try { m = JSON.parse(raw); } catch (_) { return; }
+
+    if (m.t === 'auth') { await this.auth(ws, m); return; }
+    const a = this.att(ws);
+    if (!a.authed) return;
+
+    if (m.t === 'join') {
+      if (a.st === 'room') this.leaveRoom(ws);
+      const size = Math.min(MAX_SIZE, Math.max(MIN_SIZE, parseInt(m.size, 10) || 2));
+      let want = String(m.want || 'ANY').toUpperCase();
+      if (want === 'SAME') want = a.country;
+      else if (want !== 'ANY' && !/^[A-Z]{2}$/.test(want)) want = 'ANY';
+      this.setAtt(ws, { st: 'wait', size, want, since: Date.now() });
+      this.send(ws, { t: 'waiting' });
+      await this.tryMatch(ws);
+      return;
+    }
+
+    if (m.t === 'cancel') {
+      if (a.st === 'wait') this.setAtt(ws, { st: 'idle' });
+      return;
+    }
+
+    if (m.t === 'leave') { this.leaveRoom(ws); return; }
+
+    if (m.t === 'msg' && a.st === 'room') {
+      const now = Date.now();
+      if (now - (a.last || 0) < MIN_INTERVAL_MS) return;
+      const text = String(m.text || '').trim().slice(0, MAX_TEXT);
+      if (!text) return;
+      this.setAtt(ws, { last: now });
+      const out = { t: 'msg', from: a.label, text };
+      for (const s of this.roomMembers(a.room)) this.send(s, out);
+      return;
+    }
+
+    if (m.t === 'dm') { await this.dm(ws, a, m); return; }
+
+    if (m.t === 'block' && HEX32.test(String(m.pub || ''))) {
+      await this.state.storage.put(`blk:${a.pub}:${m.pub}`, Date.now());
+      return;
+    }
+    if (m.t === 'unblock' && HEX32.test(String(m.pub || ''))) {
+      await this.state.storage.delete(`blk:${a.pub}:${m.pub}`);
+    }
+  }
+
+  async webSocketClose(ws) {
+    this.leaveRoom(ws);
+    this.broadcastOnline();
+  }
+
+  async webSocketError(ws) {
+    this.leaveRoom(ws);
+    this.broadcastOnline();
+  }
+}

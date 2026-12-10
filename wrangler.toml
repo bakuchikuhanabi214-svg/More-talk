@@ -1,0 +1,19 @@
+name = "more-talk"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "MATCHER"
+class_name = "Matcher"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Matcher"]
+
+[vars]
+# 例: "JP" や "JP,KH"。空なら世界中から利用可
+ALLOWED_COUNTRIES = ""
