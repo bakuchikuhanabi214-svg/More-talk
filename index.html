@@ -180,6 +180,14 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 .row .nm{font-weight:900;font-size:15px}
 .row .sub{font-size:13px;color:var(--mute);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .row.blocked{opacity:.5}
+@media (max-width:430px){
+  .top{padding:12px 12px;gap:6px}
+  .logo{font-size:17px;gap:6px;white-space:nowrap}
+  .logo .mark{width:30px;height:27px;font-size:14px}
+  .tools{gap:6px}
+  .lang button{padding:5px 8px;font-size:11.5px}
+  .pill{padding:4px 8px;font-size:11.5px;white-space:nowrap}
+}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%) translateY(-120px);transition:transform .3s;
   background:var(--sun);border:var(--bd);border-radius:14px;box-shadow:var(--sh);padding:10px 16px;font-weight:900;font-size:14px;z-index:9;max-width:90vw;cursor:pointer}
 .toast.on{transform:translateX(-50%) translateY(0)}
