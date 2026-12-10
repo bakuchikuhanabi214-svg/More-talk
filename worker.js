@@ -11,6 +11,11 @@ const INBOX_MAX = 50;                    // 相手がオフライン中に溜め
 const INBOX_TTL_MS = 7 * 24 * 3600 * 1000; // 7日で破棄
 const HEX32 = /^[a-f0-9]{32}$/;
 const HEX64 = /^[a-f0-9]{64}$/;
+const FORCED_NEED = 3;                    // 強制マッチ：全員がこの回数話すまで退出不可
+const MEDIA_MAX_CHARS = 700 * 1024;       // 写真・ボイスの最大サイズ（base64文字数）
+const MEDIA_INTERVAL_MS = 3000;
+const IMAGE_MIME = ['image/jpeg', 'image/webp', 'image/png'];
+const AUDIO_MIME = /^audio\/(webm|ogg|mp4|mpeg|aac)(;.*)?$/;
 const AGES = ['18-19', '20s', '30s', '40s', '50+'];
 const GENDERS = ['m', 'f', 'x'];
 
@@ -92,6 +97,7 @@ export class Matcher {
 
   compatible(a, b) {
     if (a.pub && a.pub === b.pub) return false; // 同一人物同士はマッチさせない
+    if ((a.mode || 'normal') !== (b.mode || 'normal')) return false; // 通常／強制マッチは別々に
     const okA = a.want === 'ANY' || a.want === b.country;
     const okB = b.want === 'ANY' || b.want === a.country;
     return okA && okB;
@@ -141,7 +147,8 @@ export class Matcher {
     if (group.length < me.size) return false;
 
     const room = crypto.randomUUID();
-    group.forEach((g, i) => this.setAtt(g.s, { st: 'room', room, label: i }));
+    const forced = me.mode === 'forced';
+    group.forEach((g, i) => this.setAtt(g.s, { st: 'room', room, label: i, said: 0, forced }));
 
     // 「同じ部屋で話した」関係を記録（履歴DMの許可条件）
     const met = {};
@@ -152,8 +159,25 @@ export class Matcher {
     await this.state.storage.put(met);
 
     const members = group.map((g, i) => ({ label: LABELS[i], idx: i, country: g.a.country, pub: g.a.pub, ...(g.a.prof || {}) }));
-    group.forEach((g, i) => this.send(g.s, { t: 'matched', you: i, members }));
+    group.forEach((g, i) => this.send(g.s, { t: 'matched', you: i, members, forced, need: forced ? FORCED_NEED : 0 }));
     return true;
+  }
+
+  // 強制マッチで、まだ全員が規定回数話していないか
+  locked(ws) {
+    const a = this.att(ws);
+    if (a.st !== 'room' || !a.forced) return false;
+    return this.roomMembers(a.room).some(s => (this.att(s).said || 0) < FORCED_NEED);
+  }
+  // 会話回数をカウントし、強制マッチなら進み具合を全員に送る
+  countSaid(ws) {
+    const a = this.att(ws);
+    this.setAtt(ws, { said: (a.said || 0) + 1 });
+    if (!a.forced) return;
+    const ms = this.roomMembers(a.room);
+    const counts = ms.map(s => ({ who: LABELS[this.att(s).label], n: Math.min(this.att(s).said || 0, FORCED_NEED) }));
+    const unlocked = counts.every(c => c.n >= FORCED_NEED);
+    for (const s of ms) this.send(s, { t: 'progress', counts, need: FORCED_NEED, unlocked });
   }
 
   leaveRoom(ws) {
@@ -206,7 +230,8 @@ export class Matcher {
 
   // ---------- hibernation handlers ----------
   async webSocketMessage(ws, raw) {
-    if (typeof raw !== 'string' || raw.length > 2000) return;
+    if (typeof raw !== 'string' || raw.length > MEDIA_MAX_CHARS + 2000) return;
+    if (raw.length > 2000 && !raw.startsWith('{"t":"media"')) return;
     let m;
     try { m = JSON.parse(raw); } catch (_) { return; }
 
@@ -220,7 +245,8 @@ export class Matcher {
       let want = String(m.want || 'ANY').toUpperCase();
       if (want === 'SAME') want = a.country;
       else if (want !== 'ANY' && !/^[A-Z]{2}$/.test(want)) want = 'ANY';
-      this.setAtt(ws, { st: 'wait', size, want, since: Date.now(), prof: cleanProfile(m.prof) });
+      const mode = m.mode === 'forced' ? 'forced' : 'normal';
+      this.setAtt(ws, { st: 'wait', size, want, mode, since: Date.now(), prof: cleanProfile(m.prof) });
       this.send(ws, { t: 'waiting' });
       await this.tryMatch(ws);
       return;
@@ -231,7 +257,18 @@ export class Matcher {
       return;
     }
 
-    if (m.t === 'leave') { this.leaveRoom(ws); return; }
+    if (m.t === 'leave') {
+      // 強制マッチ中は退出できない（ただし「通報して退出」は常に可能）
+      if (!m.report && this.locked(ws)) { this.send(ws, { t: 'locked' }); return; }
+      if (m.report && a.st === 'room') {
+        // 通報：同じ部屋の相手をブロックして、履歴からのメッセージも届かないようにする
+        const put = {};
+        for (const s of this.roomMembers(a.room, ws)) { const o = this.att(s); if (o.pub) put[`blk:${a.pub}:${o.pub}`] = Date.now(); }
+        if (Object.keys(put).length) await this.state.storage.put(put);
+      }
+      this.leaveRoom(ws);
+      return;
+    }
 
     // 入力中の通知（保存せず、同じ部屋の他の人に中継するだけ）
     if (m.t === 'typing' && a.st === 'room') {
@@ -250,6 +287,26 @@ export class Matcher {
       this.setAtt(ws, { last: now });
       const out = { t: 'msg', from: a.label, text };
       for (const s of this.roomMembers(a.room)) this.send(s, out);
+      this.countSaid(ws);
+      return;
+    }
+
+    // 写真・ボイスメッセージ（中継するだけで保存しない）
+    if (m.t === 'media' && a.st === 'room') {
+      const now = Date.now();
+      if (now - (a.lastMedia || 0) < MEDIA_INTERVAL_MS) return this.send(ws, { t: 'media_fail', reason: 'rate' });
+      const kind = m.kind === 'image' ? 'image' : m.kind === 'audio' ? 'audio' : '';
+      const mime = String(m.mime || '');
+      const data = String(m.data || '');
+      const okMime = kind === 'image' ? IMAGE_MIME.includes(mime) : kind === 'audio' ? AUDIO_MIME.test(mime) : false;
+      if (!okMime || !data || data.length > MEDIA_MAX_CHARS || !/^[A-Za-z0-9+/=]+$/.test(data)) {
+        return this.send(ws, { t: 'media_fail', reason: 'bad' });
+      }
+      const dur = kind === 'audio' ? Math.min(60, Math.max(0, Number(m.dur) || 0)) : 0;
+      this.setAtt(ws, { lastMedia: now });
+      const out = JSON.stringify({ t: 'media', from: a.label, kind, mime, data, dur });
+      for (const s of this.roomMembers(a.room)) { try { s.send(out); } catch (_) {} }
+      if (kind === 'audio') this.countSaid(ws);
       return;
     }
 

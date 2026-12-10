@@ -149,6 +149,25 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 .send:active{transform:translate(3px,3px);box-shadow:none}
 .bar input:disabled,.send:disabled{opacity:.4}
 .again{align-self:center}
+.tool{width:48px;flex:none;background:var(--paper);border:var(--bd);border-radius:14px;font-size:20px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.tool:active{transform:translate(3px,3px);box-shadow:none}
+.tool:disabled{opacity:.4}
+.tool.rec{background:var(--pink);animation:recp 1s infinite}
+@keyframes recp{50%{box-shadow:0 0 0 6px rgba(255,122,182,.35)}}
+.recbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:var(--pink);border-top:var(--bd);font-weight:900;font-size:14px}
+.recbar[hidden]{display:none}
+.recbar button{border:var(--bd);border-radius:10px;padding:6px 12px;font-weight:900;cursor:pointer;background:var(--paper)}
+.media{position:relative;border:var(--bd);border-radius:16px;overflow:hidden;box-shadow:3px 3px 0 var(--ink);background:var(--paper);max-width:240px}
+.media img{display:block;width:100%;max-height:320px;object-fit:cover}
+.media.blur img{filter:blur(22px);transform:scale(1.1)}
+.media .veil{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:rgba(23,21,31,.35);color:#fff;font-weight:900;font-size:13px;cursor:pointer;text-align:center;padding:10px}
+.media:not(.blur) .veil{display:none}
+.media audio{display:block;width:230px;max-width:100%;margin:8px}
+.lockbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;background:var(--sun);border-bottom:var(--bd);font-size:13px;font-weight:900}
+.lockbar[hidden]{display:none}
+.lockbar .rep{background:transparent;border:2px solid var(--ink);border-radius:10px;padding:5px 10px;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap}
+.next:disabled,.exit:disabled{opacity:.4;cursor:not-allowed}
+.mode-desc{font-size:12px;color:var(--mute);font-weight:600;line-height:1.6;margin:10px 2px 0}
 
 /* history list */
 .list{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px;max-width:560px;width:100%;margin:0 auto}
@@ -228,7 +247,16 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
     </div>
 
     <div class="card">
-      <h3><span class="num">3</span><span data-i="q_prof"></span></h3>
+      <h3><span class="num">3</span><span data-i="q_mode"></span></h3>
+      <div class="opts" id="modeOpts">
+        <button class="opt sel" data-m="normal"><span class="ic">💬</span><span data-i="mode_normal"></span></button>
+        <button class="opt" data-m="forced"><span class="ic">🔒</span><span data-i="mode_forced"></span></button>
+      </div>
+      <p class="mode-desc" id="modeDesc"></p>
+    </div>
+
+    <div class="card">
+      <h3><span class="num">4</span><span data-i="q_prof"></span></h3>
       <div class="field">
         <label for="pName" data-i="f_name"></label>
         <input id="pName" maxlength="12" autocomplete="off">
@@ -279,11 +307,16 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
       <button class="exit" id="exit" data-i="exit"></button>
     </div>
   </div>
+  <div class="lockbar" id="lockbar" hidden><span id="lockText"></span><button class="rep" id="report" data-i="report"></button></div>
   <div class="log" id="log"></div>
   <div class="typing" id="typing" hidden><span class="dots"><i></i><i></i><i></i></span><span id="typingText"></span></div>
+  <div class="recbar" id="recbar" hidden><span id="recText"></span><span><button id="recCancel" data-i="rec_cancel"></button> <button id="recSend" data-i="rec_send"></button></span></div>
   <div class="bar">
+    <button class="tool" id="photoBtn" aria-label="photo">📷</button>
+    <button class="tool" id="micBtn" aria-label="voice">🎤</button>
     <input id="text" maxlength="300" autocomplete="off" enterkeyhint="send">
     <button class="send" id="send" data-i="send"></button>
+    <input type="file" id="photoInput" accept="image/*" hidden>
   </div>
 </section>
 
@@ -317,6 +350,18 @@ const I18N = {
     hero: 'もっと、<mark>誰か</mark>と<br>話そう。',
     lead: '人数と相手の国を選んで、ワンタップでランダムにマッチ。登録なし・テキストだけの匿名チャットです。',
     q_size: '何人で話す？', q_country: 'どこの国の人と？',
+    q_mode: 'モード', mode_normal: '通常', mode_forced: '強制マッチ',
+    mode_desc_normal: 'いつでも退出・次の相手へ進めます。',
+    mode_desc_forced: '全員が{n}回ずつ話すまで退出できません。強制マッチを選んだ人同士でつながります。困ったときは「通報して退出」でいつでも抜けられます。',
+    lock_left: '🔒 あと：{c}', lock_open: '🔓 退出できるようになりました', report: '🚨 通報して退出',
+    confirm_report: '相手を通報・ブロックして退出しますか？この相手からの履歴メッセージも届かなくなります。',
+    reported: '通報して退出しました。',
+    locked_msg: '強制マッチ中です。全員が{n}回ずつ話すと退出できます。',
+    forced_start: '🔒 強制マッチ：全員が{n}回ずつ話すまで退出できません',
+    photo: '写真', voice: 'ボイスメッセージ', tap_view: 'タップして表示', tap_note: '相手が送った写真です',
+    rec_cancel: 'やめる', rec_send: '送信', rec_now: '● 録音中 {s}秒 / 60秒',
+    mic_ng: 'マイクを使えませんでした。ブラウザの設定でマイクを許可してください。',
+    media_big: 'ファイルが大きすぎます。', media_rate: '少し間をあけてください。', media_bad: '送信できませんでした。',
     q_prof: 'あなたのプロフィール（任意）', f_name: 'ニックネーム（12文字まで）', name_ph: '未入力なら A・B などで表示',
     f_age: '年代', f_gender: '性別', none: '非公開',
     age_18: '18〜19歳', age_20: '20代', age_30: '30代', age_40: '40代', age_50: '50代以上',
@@ -353,6 +398,18 @@ const I18N = {
     hero: 'Talk to<br><mark>more</mark> people.',
     lead: 'Pick the group size and where they\'re from, then tap once to get matched at random. No sign-up, text-only, anonymous.',
     q_size: 'How many people?', q_country: 'Where are they from?',
+    q_mode: 'Mode', mode_normal: 'Normal', mode_forced: 'Locked match',
+    mode_desc_normal: 'Leave or skip to the next match any time.',
+    mode_desc_forced: 'No one can leave until everyone has spoken {n} times. You\'re matched only with others who chose Locked match. If something goes wrong, "Report & leave" always works.',
+    lock_left: '🔒 Still needed: {c}', lock_open: '🔓 You can leave now', report: '🚨 Report & leave',
+    confirm_report: 'Report and block these people and leave? You also won\'t get their messages from History.',
+    reported: 'You reported and left.',
+    locked_msg: 'Locked match: you can leave once everyone has spoken {n} times.',
+    forced_start: '🔒 Locked match: no one can leave until everyone has spoken {n} times',
+    photo: 'Photo', voice: 'Voice message', tap_view: 'Tap to view', tap_note: 'Photo from another user',
+    rec_cancel: 'Cancel', rec_send: 'Send', rec_now: '● Recording {s}s / 60s',
+    mic_ng: 'Couldn\'t use the microphone. Allow mic access in your browser settings.',
+    media_big: 'That file is too large.', media_rate: 'Please slow down a little.', media_bad: 'Couldn\'t send.',
     q_prof: 'Your profile (optional)', f_name: 'Nickname (up to 12 chars)', name_ph: 'Shown as A, B… if empty',
     f_age: 'Age', f_gender: 'Gender', none: 'Prefer not to say',
     age_18: '18–19', age_20: '20s', age_30: '30s', age_40: '40s', age_50: '50+',
@@ -467,7 +524,7 @@ function applyLang(){
   if (!$('#modal').hidden) renderDoc();
   $('#thText').placeholder = t('dm_ph');
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  buildPick(); renderOnline(); renderBadge(); renderProf();
+  buildPick(); renderOnline(); renderBadge(); renderProf(); renderMode(); if (forcedRoom) renderLock();
   if ($('#s-chat').classList.contains('on')) renderCrew();
   $('#text').placeholder = $('#text').disabled ? t('ph_end') : t('ph');
   if ($('#s-hist').classList.contains('on')) renderHist();
@@ -546,9 +603,9 @@ const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 function join(){
   $('#waitText').textContent = t('wait_title', { n: size });
   const who = want === 'ANY' ? t('wait_any') : want === 'SAME' ? t('wait_same') : t('wait_pick', { c: `${flag(want)} ${cname(want)}` });
-  $('#waitSub').textContent = who + '\n' + t('wait_hint');
+  $('#waitSub').textContent = who + (mode === 'forced' ? '\n' + t('forced_start', { n: 3 }) : '') + '\n' + t('wait_hint');
   show('s-wait');
-  ready(() => send({ t: 'join', size, want, prof }));
+  ready(() => send({ t: 'join', size, want, prof, mode }));
 }
 $('#start').onclick = join;
 $('#cancel').onclick = () => { send({ t: 'cancel' }); show('s-home'); };
@@ -564,12 +621,16 @@ function handle(m){
   else if (m.t === 'matched') startChat(m);
   else if (m.t === 'msg') { stopTyping(m.from); addMsg(m.from, m.text); }
   else if (m.t === 'typing') showTyping(m.from);
+  else if (m.t === 'media') { if (m.kind === 'audio') stopTyping(m.from); addMedia(m); }
+  else if (m.t === 'media_fail') sys($('#log'), t(m.reason === 'rate' ? 'media_rate' : 'media_bad'), true);
+  else if (m.t === 'progress') { progress = m; renderLock(); }
+  else if (m.t === 'locked') sys($('#log'), t('locked_msg', { n: forcedNeed }), true);
   else if (m.t === 'left') {
     const l = members.find(x => x.label === m.who); if (l) { l.gone = true; stopTyping(members.indexOf(l)); }
     renderCrew(); sys($('#log'), t('left', { who: l ? dispName(l) : m.who, n: m.remaining }));
   } else if (m.t === 'ended') {
     members.forEach((x, i) => { if (i !== me) x.gone = true; }); renderCrew(); clearTyping();
-    sys($('#log'), t('ended'), true); lock(true); againBtn(t('again'), join);
+    sys($('#log'), t('ended'), true); lock(true); forcedRoom = false; renderLock(); againBtn(t('again'), join);
   }
   else if (m.t === 'dm') receiveDm(m);
   else if (m.t === 'inbox') m.items.forEach(receiveDm);
@@ -597,7 +658,10 @@ function startChat(m){
     c.met = now; c.last = Math.max(c.last || 0, now);
   });
   saveContacts(); renderBadge();
-  $('#log').innerHTML = ''; clearTyping(); lock(false); renderCrew(); show('s-chat');
+  forcedRoom = !!m.forced; forcedNeed = m.need || 3;
+  progress = forcedRoom ? { counts: members.map(x => ({ who: x.label, n: 0 })), unlocked: false } : null;
+  $('#log').innerHTML = ''; clearTyping(); lock(false); renderCrew(); renderLock(); show('s-chat');
+  if (forcedRoom) sys($('#log'), t('forced_start', { n: forcedNeed }));
   sys($('#log'), t('matched', { n: members.length, me: dispName(members[me]) }));
   const cs = [...new Set(members.filter((_, i) => i !== me).map(x => x.country))].map(c => `${flag(c)} ${cname(c)}`).join(' · ');
   sys($('#log'), t('others', { c: cs }));
@@ -641,15 +705,150 @@ function againBtn(label, fn){
   const b = document.createElement('button'); b.className = 'ghost again'; b.textContent = label; b.onclick = fn;
   $('#log').appendChild(b); endScroll($('#log'));
 }
-function lock(v){ $('#text').disabled = v; $('#send').disabled = v; $('#text').placeholder = v ? t('ph_end') : t('ph'); }
+function lock(v){ $('#text').disabled = v; $('#send').disabled = v; $('#photoBtn').disabled = v; $('#micBtn').disabled = v; if (v) stopRec(false); $('#text').placeholder = v ? t('ph_end') : t('ph'); }
 function submit(){
   const v = $('#text').value.trim(); if (!v) return;
   send({ t: 'msg', text: v }); $('#text').value = '';
 }
 $('#send').onclick = submit;
 $('#text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(); } });
-$('#exit').onclick = () => { send({ t: 'leave' }); clearTyping(); show('s-home'); };
-$('#next').onclick = () => { send({ t: 'leave' }); clearTyping(); join(); };
+$('#exit').onclick = () => { if (isLocked()) return sys($('#log'), t('locked_msg', { n: forcedNeed }), true); send({ t: 'leave' }); leaveCleanup(); show('s-home'); };
+$('#next').onclick = () => { if (isLocked()) return sys($('#log'), t('locked_msg', { n: forcedNeed }), true); send({ t: 'leave' }); leaveCleanup(); join(); };
+$('#report').onclick = () => {
+  if (!confirm(t('confirm_report'))) return;
+  send({ t: 'leave', report: true });
+  members.forEach((x, i) => { if (i !== me && x.pub && contacts[x.pub]) contacts[x.pub].blocked = true; });
+  saveContacts(); leaveCleanup(); show('s-home'); toast(t('reported'));
+};
+function leaveCleanup(){ clearTyping(); stopRec(false); forcedRoom = false; progress = null; renderLock(); }
+
+/* ---------- mode (normal / forced) ---------- */
+let mode = LS.get('mt-mode', 'normal') === 'forced' ? 'forced' : 'normal';
+let forcedRoom = false, forcedNeed = 3, progress = null;
+function renderMode(){
+  document.querySelectorAll('#modeOpts .opt').forEach(b => b.classList.toggle('sel', b.dataset.m === mode));
+  $('#modeDesc').textContent = mode === 'forced' ? t('mode_desc_forced', { n: 3 }) : t('mode_desc_normal');
+}
+document.querySelectorAll('#modeOpts .opt').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; LS.set('mt-mode', mode); renderMode(); }));
+const isLocked = () => forcedRoom && progress && !progress.unlocked;
+function renderLock(){
+  const bar = $('#lockbar');
+  if (!forcedRoom) { bar.hidden = true; $('#exit').disabled = false; $('#next').disabled = false; return; }
+  bar.hidden = false;
+  const locked = isLocked();
+  $('#exit').disabled = locked; $('#next').disabled = locked;
+  if (!locked) { $('#lockText').textContent = t('lock_open'); return; }
+  const parts = (progress.counts || []).filter(c => c.n < forcedNeed).map(c => {
+    const x = members.find(mm => mm.label === c.who);
+    return `${x ? dispName(x) : c.who} ${forcedNeed - c.n}`;
+  });
+  $('#lockText').textContent = t('lock_left', { c: parts.join(' / ') });
+}
+
+/* ---------- photo & voice ---------- */
+const MAX_B64 = 680 * 1024;
+const blobToB64 = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(b); });
+// 写真は送信前に縮小・JPEGに再変換（位置情報などのEXIFも消える）
+async function compressImage(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    for (const [max, q] of [[1280, .78], [1024, .7], [800, .62], [640, .55]]) {
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', q));
+      const b64 = await blobToB64(blob);
+      if (b64.length <= MAX_B64) return { mime: 'image/jpeg', data: b64 };
+    }
+    return null;
+  } finally { URL.revokeObjectURL(url); }
+}
+$('#photoBtn').onclick = () => $('#photoInput').click();
+$('#photoInput').addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f || $('#text').disabled) return;
+  try {
+    const r = await compressImage(f);
+    if (!r) return sys($('#log'), t('media_big'), true);
+    send({ t: 'media', kind: 'image', mime: r.mime, data: r.data });
+  } catch (_) { sys($('#log'), t('media_bad'), true); }
+});
+
+let rec = null, recChunks = [], recStart = 0, recTimer = null, recSendOnStop = false;
+function pickAudioMime(){
+  for (const mt of ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4', 'audio/webm'])
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(mt)) return mt;
+  return '';
+}
+async function startRec(){
+  if (rec || $('#text').disabled) return;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (_) { return sys($('#log'), t('mic_ng'), true); }
+  const mt = pickAudioMime();
+  try { rec = mt ? new MediaRecorder(stream, { mimeType: mt, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream); }
+  catch (_) { stream.getTracks().forEach(tr => tr.stop()); return sys($('#log'), t('mic_ng'), true); }
+  recChunks = []; recSendOnStop = false; recStart = Date.now();
+  rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+  rec.onstop = async () => {
+    stream.getTracks().forEach(tr => tr.stop());
+    const dur = Math.min(60, Math.round((Date.now() - recStart) / 1000));
+    const type = (rec && rec.mimeType) || mt || 'audio/webm';
+    rec = null; clearInterval(recTimer); $('#recbar').hidden = true; $('#micBtn').classList.remove('rec');
+    if (!recSendOnStop || dur < 1) return;
+    const blob = new Blob(recChunks, { type });
+    const data = await blobToB64(blob);
+    if (data.length > MAX_B64) return sys($('#log'), t('media_big'), true);
+    send({ t: 'media', kind: 'audio', mime: type.split(';')[0], data, dur });
+  };
+  rec.start(250);
+  $('#micBtn').classList.add('rec'); $('#recbar').hidden = false;
+  const tick = () => {
+    const sec = Math.floor((Date.now() - recStart) / 1000);
+    $('#recText').textContent = t('rec_now', { s: sec });
+    if (sec >= 60) stopRec(true);
+  };
+  tick(); recTimer = setInterval(tick, 250);
+  if (Date.now() - lastTypingSent > 1500) { lastTypingSent = Date.now(); send({ t: 'typing' }); }
+}
+function stopRec(sendIt){ if (!rec) return; recSendOnStop = sendIt; try { rec.stop(); } catch (_) {} }
+$('#micBtn').onclick = () => rec ? stopRec(true) : startRec();
+$('#recSend').onclick = () => stopRec(true);
+$('#recCancel').onclick = () => stopRec(false);
+
+function addMedia(m){
+  const mine = m.from === me;
+  const w = document.createElement('div'); w.className = 'msg' + (mine ? ' mine' : '');
+  if (!mine) {
+    const who = document.createElement('div'); who.className = 'who';
+    const x = members[m.from];
+    const dot = document.createElement('span'); dot.style.background = COLORS[m.from % 6]; dot.textContent = x ? x.label : '?';
+    who.appendChild(dot); who.appendChild(document.createTextNode(x ? `${flag(x.country)} ${x.name || ''}`.trim() : ''));
+    w.appendChild(who);
+  }
+  const box = document.createElement('div'); box.className = 'media';
+  const src = `data:${m.mime};base64,${m.data}`;
+  if (m.kind === 'image') {
+    const img = document.createElement('img'); img.alt = t('photo'); img.src = src;
+    box.appendChild(img);
+    if (!mine) {
+      // 相手の写真は最初ぼかして表示し、タップで見る
+      box.classList.add('blur');
+      const veil = document.createElement('div'); veil.className = 'veil';
+      veil.innerHTML = '<span style="font-size:22px">👁</span>';
+      const a = document.createElement('span'); a.textContent = t('tap_view'); veil.appendChild(a);
+      const b = document.createElement('small'); b.textContent = t('tap_note'); b.style.opacity = '.8'; veil.appendChild(b);
+      veil.onclick = () => box.classList.remove('blur');
+      box.appendChild(veil);
+    }
+    img.onload = () => endScroll($('#log'));
+  } else {
+    const au = document.createElement('audio'); au.controls = true; au.preload = 'metadata'; au.src = src;
+    box.appendChild(au);
+  }
+  w.appendChild(box); $('#log').appendChild(w); endScroll($('#log'));
+}
 
 /* ---------- typing indicator ---------- */
 const typingUntil = {};   // label index -> timestamp
@@ -765,6 +964,7 @@ const DOCS = {
 <h4>第3条（禁止事項）</h4>
 <ul>
 <li>他の利用者への誹謗中傷、脅迫、嫌がらせ、つきまとい</li>
+<li>わいせつ・暴力的・差別的な写真や音声の送信、他人が写った写真を無断で送ること</li>
 <li>性的・暴力的な内容の送信。特に、未成年者に対する性的な接触や勧誘</li>
 <li>出会い目的の勧誘、物品・サービスの販売、投資・宗教・政治・マルチ商法などの勧誘、スパム</li>
 <li>本名・住所・電話番号などの個人情報の聞き出し、他人の個人情報の公開</li>
@@ -792,6 +992,7 @@ const DOCS = {
 <h4>1. 取得・保存する情報</h4>
 <ul>
 <li><b>チャットのメッセージ</b>：会話中の相手に中継するだけで、サーバーには保存しません。</li>
+<li><b>写真・ボイスメッセージ</b>：チャット中の相手に中継するだけで、サーバーには保存しません。写真は送信前に縮小され、位置情報などの撮影データは取り除かれます。</li>
 <li><b>プロフィール</b>：ニックネーム・年代・性別（すべて任意）は、マッチした相手に表示するためだけに使い、サーバーには保存しません。お使いのブラウザに保存されます。</li>
 <li><b>国情報</b>：アクセス元のIPアドレスから判定した国コードです。マッチングのために一時的に使い、保存しません。</li>
 <li><b>匿名ID</b>：お使いのブラウザで自動的に作られる、他の利用者から見える「公開ID」と、本人確認用の「秘密キー」です。サーバーには公開IDと秘密キーのハッシュ値（元の値に戻せない形）を保存します。氏名やメールアドレスなど、個人を特定する情報は含みません。</li>
@@ -825,6 +1026,7 @@ const DOCS = {
 <h4>3. Prohibited conduct</h4>
 <ul>
 <li>Insults, threats, harassment or stalking of other users</li>
+<li>Sending sexual, violent or hateful photos or audio, or photos of other people without their consent</li>
 <li>Sexual or violent content, and in particular any sexual contact with or solicitation of minors</li>
 <li>Dating solicitation, selling goods or services, investment / religious / political / MLM recruitment, or spam</li>
 <li>Asking for others' personal information (real name, address, phone number, etc.) or sharing anyone's personal information</li>
@@ -852,6 +1054,7 @@ const DOCS = {
 <h4>1. What we collect and store</h4>
 <ul>
 <li><b>Chat messages</b>: only relayed to the people in your conversation, never stored on the server.</li>
+<li><b>Photos and voice messages</b>: only relayed to the people in your chat and never stored on the server. Photos are resized before sending, which removes location and other camera metadata.</li>
 <li><b>Profile</b>: your nickname, age range and gender (all optional) are only shown to the people you are matched with and are not stored on the server. They are saved in your browser.</li>
 <li><b>Country</b>: a country code derived from your IP address, used temporarily for matching and not stored.</li>
 <li><b>Anonymous ID</b>: created automatically in your browser. It consists of a public ID (visible to other users) and a secret key (used to prove it's you). The server stores the public ID and a one-way hash of the secret key. It contains no personally identifying information such as name or email.</li>
