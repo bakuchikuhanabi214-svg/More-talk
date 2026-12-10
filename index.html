@@ -4,6 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>More talk</title>
+<meta name="description" content="人数（2〜5人）と相手の国を選んで、ワンタップでランダムにつながる匿名テキストチャット。登録なし。 / Anonymous group text chat — pick the group size and country.">
+<meta name="theme-color" content="#f4efe6">
+<link rel="canonical" href="https://talk.emojiclash.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="More talk">
+<meta property="og:url" content="https://talk.emojiclash.com/">
+<meta property="og:title" content="More talk — もっと、誰かと話そう。">
+<meta property="og:description" content="人数と国を選べる匿名ランダムチャット。登録なし・テキストだけ。">
+<meta property="og:image" content="https://talk.emojiclash.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="More talk — もっと、誰かと話そう。">
+<meta name="twitter:description" content="人数と国を選べる匿名ランダムチャット。登録なし・テキストだけ。">
+<meta name="twitter:image" content="https://talk.emojiclash.com/og.png">
 <style>
 :root{
   --bg:#f4efe6; --ink:#17151f; --paper:#fff; --indigo:#5b4bff; --sun:#ffd84d;
@@ -129,11 +144,32 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translateX(-50%) translateY(-120px);transition:transform .3s;
   background:var(--sun);border:var(--bd);border-radius:14px;box-shadow:var(--sh);padding:10px 16px;font-weight:900;font-size:14px;z-index:9;max-width:90vw;cursor:pointer}
 .toast.on{transform:translateX(-50%) translateY(0)}
+
+/* legal modal */
+.modal{position:fixed;inset:0;background:rgba(23,21,31,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.modal[hidden]{display:none}
+.sheet{background:var(--paper);border:var(--bd);border-bottom:0;border-radius:22px 22px 0 0;width:100%;max-width:640px;height:88dvh;display:flex;flex-direction:column;box-shadow:0 -4px 0 var(--ink)}
+.sh-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:var(--bd);font-size:17px;font-weight:900}
+.sh-head button{width:38px;height:36px;background:var(--pink);border:var(--bd);border-radius:12px;font-size:16px;font-weight:900;cursor:pointer}
+.sh-body{flex:1;overflow-y:auto;padding:6px 18px 40px;line-height:1.85;font-size:14.5px;font-weight:500}
+.sh-body h4{margin:22px 0 4px;font-size:15.5px;font-weight:900}
+.sh-body p{margin:4px 0}
+.sh-body ul{margin:4px 0;padding-left:22px}
+.sh-body li{margin:3px 0}
+.sh-body .date{color:var(--mute);font-size:12.5px;font-weight:700}
+.legal a,.foot a{color:var(--indigo);font-weight:800}
 </style>
 </head>
 <body>
 
 <div class="toast" id="toast"></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sh-head"><span id="mTitle"></span><button id="mClose" aria-label="close">✕</button></div>
+    <div class="sh-body" id="mBody"></div>
+  </div>
+</div>
 
 <!-- HOME -->
 <section id="s-home" class="screen on">
@@ -179,6 +215,7 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
     </label>
     <button class="go" id="start" disabled data-i="start"></button>
     <p class="foot" id="foot"></p>
+    <p class="foot"><a href="#" data-doc="terms" id="lkT"></a> · <a href="#" data-doc="privacy" id="lkP"></a></p>
   </div>
 </section>
 
@@ -242,7 +279,7 @@ const I18N = {
     unit: '人（あなたを含む）', any: 'どこでもOK', same: '自分と同じ国',
     pick_ph: '国を指定する…',
     hint_country: '国を絞るほど、マッチングに時間がかかることがあります。',
-    agree: '<a href="#">利用規約</a>と<a href="#">プライバシーポリシー</a>に同意します（18歳以上）',
+    agree: '<a href="#" data-doc="terms">利用規約</a>と<a href="#" data-doc="privacy">プライバシーポリシー</a>に同意します（18歳以上）',
     start: 'チャットをはじめる',
     foot: 'チャットのメッセージは保存されません。<br>履歴から送ったメッセージは、相手がオフラインの間だけ最大7日間サーバーに一時保管されます。<br>本名・連絡先・住所などは送らないでください。',
     wait_title: '{n}人でつながる相手をさがし中…',
@@ -264,7 +301,7 @@ const I18N = {
     dm_ph: 'メッセージを送る',
     dm_notmet: 'この相手にはメッセージを送れません。', dm_full: '相手の受信箱がいっぱいです。', dm_rate: '少し間をあけてください。', dm_bad: '送信できませんでした。',
     new_msg: '新着メッセージ', auth_err: '認証エラーが起きました。ページを再読み込みしてください。',
-    you_are: 'あなた'
+    you_are: 'あなた', terms: '利用規約', privacy: 'プライバシーポリシー'
   },
   en: {
     hero: 'Talk to<br><mark>more</mark> people.',
@@ -273,7 +310,7 @@ const I18N = {
     unit: 'people (including you)', any: 'Anywhere', same: 'My country',
     pick_ph: 'Pick a country…',
     hint_country: 'The narrower you go, the longer matching may take.',
-    agree: 'I agree to the <a href="#">Terms</a> and <a href="#">Privacy Policy</a> (18+)',
+    agree: 'I agree to the <a href="#" data-doc="terms">Terms</a> and <a href="#" data-doc="privacy">Privacy Policy</a> (18+)',
     start: 'Start chatting',
     foot: 'Chat messages are never stored.<br>Messages sent from History are held on our server for up to 7 days only while the other person is offline.<br>Don\'t share your real name, contacts or address.',
     wait_title: 'Looking for {n} people to chat with…',
@@ -295,7 +332,7 @@ const I18N = {
     dm_ph: 'Send a message',
     dm_notmet: 'You can\'t message this person.', dm_full: 'Their inbox is full.', dm_rate: 'Please slow down a little.', dm_bad: 'Couldn\'t send.',
     new_msg: 'New message', auth_err: 'Authentication error. Please reload the page.',
-    you_are: 'you'
+    you_are: 'you', terms: 'Terms of Service', privacy: 'Privacy Policy'
   }
 };
 const CODES = ['JP','KR','TW','CN','HK','TH','VN','KH','PH','ID','MY','SG','IN','US','CA','MX','BR','GB','DE','FR','ES','IT','AU','NZ'];
@@ -341,6 +378,8 @@ function applyLang(){
   $('#agreeText').innerHTML = t('agree');
   $('#foot').innerHTML = t('foot');
   $('#unit').textContent = t('unit');
+  $('#lkT').textContent = t('terms'); $('#lkP').textContent = t('privacy');
+  if (!$('#modal').hidden) renderDoc();
   $('#thText').placeholder = t('dm_ph');
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   buildPick(); renderOnline(); renderBadge();
@@ -595,6 +634,147 @@ $('#thBlock').onclick = () => {
 $('#histBtn').onclick = () => { renderHist(); show('s-hist'); };
 $('#histBack').onclick = () => show('s-home');
 $('#thBack').onclick = () => { curThread = null; renderHist(); show('s-hist'); };
+
+/* ---------- legal documents ---------- */
+const OPERATOR = '宵宮ゲームズ';          // 運営者名（変更可）
+const CONTACT  = 'X: @EMOJICLASHoff';     // 連絡先（変更可）
+const LEGAL_DATE = '2026-12-10';
+const DOCS = {
+  ja: {
+    terms: () => `
+<p class="date">制定日：${LEGAL_DATE}</p>
+<h4>第1条（本サービス）</h4>
+<p>More talk（以下「本サービス」）は、運営者（${OPERATOR}）が提供する匿名のテキストチャットです。人数や相手の国を選んでランダムに他の利用者とつながり、また、過去に同じ部屋で話した相手へメッセージを送ることができます。</p>
+<h4>第2条（利用条件）</h4>
+<ul><li>18歳以上の方のみ利用できます。</li><li>本規約とプライバシーポリシーに同意したうえで利用してください。</li></ul>
+<h4>第3条（禁止事項）</h4>
+<ul>
+<li>他の利用者への誹謗中傷、脅迫、嫌がらせ、つきまとい</li>
+<li>性的・暴力的な内容の送信。特に、未成年者に対する性的な接触や勧誘</li>
+<li>出会い目的の勧誘、物品・サービスの販売、投資・宗教・政治・マルチ商法などの勧誘、スパム</li>
+<li>本名・住所・電話番号などの個人情報の聞き出し、他人の個人情報の公開</li>
+<li>違法行為、またはそれを助長する行為</li>
+<li>なりすまし、サーバーへの過度な負荷、不正アクセス、自動化ツールによる利用</li>
+<li>その他、運営者が不適切と判断する行為</li>
+</ul>
+<h4>第4条（免責）</h4>
+<ul>
+<li>相手は匿名の第三者です。運営者は、相手の言動や発言内容の正確性・安全性を保証しません。利用者間のトラブルは当事者間で解決してください。</li>
+<li>相手が会話の内容を保存・撮影・共有する可能性があります。重要な情報や個人情報は送らないでください。</li>
+<li>本サービスは予告なく変更・中断・終了することがあります。運営者に故意または重大な過失がある場合を除き、本サービスの利用によって生じた損害について責任を負いません。</li>
+</ul>
+<h4>第5条（利用の制限）</h4>
+<p>禁止事項に該当する、またはそのおそれがある場合、運営者は予告なく該当する利用者のアクセスを制限できます。</p>
+<h4>第6条（規約の変更）</h4>
+<p>運営者は、必要に応じて本規約を変更できます。変更後に本サービスを利用した場合、変更後の規約に同意したものとみなします。</p>
+<h4>第7条（準拠法）</h4>
+<p>本規約は日本法に準拠します。</p>
+<h4>お問い合わせ・通報</h4>
+<p>${CONTACT}</p>`,
+    privacy: () => `
+<p class="date">制定日：${LEGAL_DATE}</p>
+<p>${OPERATOR}（以下「運営者」）は、More talkにおける情報の取り扱いを次のとおり定めます。</p>
+<h4>1. 取得・保存する情報</h4>
+<ul>
+<li><b>チャットのメッセージ</b>：会話中の相手に中継するだけで、サーバーには保存しません。</li>
+<li><b>国情報</b>：アクセス元のIPアドレスから判定した国コードです。マッチングのために一時的に使い、保存しません。</li>
+<li><b>匿名ID</b>：お使いのブラウザで自動的に作られる、他の利用者から見える「公開ID」と、本人確認用の「秘密キー」です。サーバーには公開IDと秘密キーのハッシュ値（元の値に戻せない形）を保存します。氏名やメールアドレスなど、個人を特定する情報は含みません。</li>
+<li><b>会話した相手の記録</b>：同じ部屋で話した利用者同士の公開IDの組を、サーバーに保存します（履歴からメッセージを送れるか確認するため）。</li>
+<li><b>履歴からのメッセージ</b>：相手がオフラインのときに限り、最大7日間（最大50件）サーバーに一時保管します。相手に配信された後、または期限が過ぎた後に削除します。</li>
+<li><b>ブロック情報</b>：ブロックした相手の公開IDを、サーバーに保存します。</li>
+<li><b>ブラウザ内のデータ</b>：言語設定、履歴の一覧、履歴でのやり取りの内容は、お使いの端末のブラウザ（localStorage）に保存され、サーバーには送られません。ブラウザのデータを消すと、匿名IDと履歴は失われます。</li>
+</ul>
+<h4>2. 利用目的</h4>
+<p>マッチング、メッセージの中継、履歴機能の提供、不正利用の防止のためにのみ利用します。</p>
+<h4>3. 第三者への提供</h4>
+<p>法令に基づく場合を除き、取得した情報を第三者に提供しません。本サービスはCloudflare, Inc.のサービス上で動いており、通信の処理過程でIPアドレスなどが処理されます。</p>
+<h4>4. 広告・Cookie</h4>
+<p>広告の表示や、追跡を目的としたCookieは使用していません。</p>
+<h4>5. 保存期間</h4>
+<p>上記の一時保管のものを除き、サーバー上の匿名IDに関する記録は、現時点では自動で削除していません。</p>
+<h4>6. 未成年の利用</h4>
+<p>18歳未満の方は利用できません。</p>
+<h4>7. 削除のご依頼・お問い合わせ</h4>
+<p>サーバー上の情報の削除や、ご質問は次の連絡先までお知らせください。<br>${CONTACT}</p>
+<h4>8. 変更</h4>
+<p>本ポリシーは必要に応じて変更することがあります。</p>`
+  },
+  en: {
+    terms: () => `
+<p class="date">Effective: ${LEGAL_DATE}</p>
+<h4>1. The service</h4>
+<p>More talk (the "Service") is an anonymous text chat provided by ${OPERATOR} (the "Operator"). You choose a group size and where people are from, get matched at random, and can later message people you have shared a room with.</p>
+<h4>2. Eligibility</h4>
+<ul><li>You must be 18 or older.</li><li>You must agree to these Terms and the Privacy Policy.</li></ul>
+<h4>3. Prohibited conduct</h4>
+<ul>
+<li>Insults, threats, harassment or stalking of other users</li>
+<li>Sexual or violent content, and in particular any sexual contact with or solicitation of minors</li>
+<li>Dating solicitation, selling goods or services, investment / religious / political / MLM recruitment, or spam</li>
+<li>Asking for others' personal information (real name, address, phone number, etc.) or sharing anyone's personal information</li>
+<li>Illegal activity or encouraging it</li>
+<li>Impersonation, overloading or attacking the Service, or using bots and automation</li>
+<li>Anything else the Operator reasonably considers inappropriate</li>
+</ul>
+<h4>4. Disclaimer</h4>
+<ul>
+<li>Other users are anonymous third parties. The Operator does not guarantee their behavior or the accuracy or safety of what they say. Resolve disputes between users yourselves.</li>
+<li>Other users may save, screenshot or share your conversation. Do not send sensitive or personal information.</li>
+<li>The Service may change, pause or end without notice. Except in cases of intentional misconduct or gross negligence, the Operator is not liable for damages arising from your use of the Service.</li>
+</ul>
+<h4>5. Restrictions</h4>
+<p>If you violate or appear to violate these Terms, the Operator may restrict your access without notice.</p>
+<h4>6. Changes</h4>
+<p>The Operator may update these Terms. Continuing to use the Service after a change means you accept the updated Terms.</p>
+<h4>7. Governing law</h4>
+<p>These Terms are governed by the laws of Japan.</p>
+<h4>Contact / reports</h4>
+<p>${CONTACT}</p>`,
+    privacy: () => `
+<p class="date">Effective: ${LEGAL_DATE}</p>
+<p>${OPERATOR} (the "Operator") handles information in More talk as described below.</p>
+<h4>1. What we collect and store</h4>
+<ul>
+<li><b>Chat messages</b>: only relayed to the people in your conversation, never stored on the server.</li>
+<li><b>Country</b>: a country code derived from your IP address, used temporarily for matching and not stored.</li>
+<li><b>Anonymous ID</b>: created automatically in your browser. It consists of a public ID (visible to other users) and a secret key (used to prove it's you). The server stores the public ID and a one-way hash of the secret key. It contains no personally identifying information such as name or email.</li>
+<li><b>Record of who you talked to</b>: the server stores pairs of public IDs for users who shared a room, so it can check whether a message from History is allowed.</li>
+<li><b>Messages sent from History</b>: held on the server only while the recipient is offline, for up to 7 days (max 50 messages). Deleted once delivered or expired.</li>
+<li><b>Blocks</b>: the public IDs of people you block are stored on the server.</li>
+<li><b>Data in your browser</b>: your language setting, history list and the content of History conversations are saved in your browser (localStorage) and are not sent to the server. Clearing your browser data erases your anonymous ID and history.</li>
+</ul>
+<h4>2. Purpose</h4>
+<p>Used only for matching, relaying messages, providing the History feature, and preventing abuse.</p>
+<h4>3. Sharing with third parties</h4>
+<p>We do not provide collected information to third parties except where required by law. The Service runs on Cloudflare, Inc.'s infrastructure, which processes IP addresses and similar data while handling traffic.</p>
+<h4>4. Ads and cookies</h4>
+<p>We do not show ads or use tracking cookies.</p>
+<h4>5. Retention</h4>
+<p>Except for the temporary storage described above, records tied to anonymous IDs on the server are currently not deleted automatically.</p>
+<h4>6. Minors</h4>
+<p>The Service is not available to anyone under 18.</p>
+<h4>7. Deletion requests and contact</h4>
+<p>To request deletion of server-side information or ask questions, contact:<br>${CONTACT}</p>
+<h4>8. Changes</h4>
+<p>This policy may be updated from time to time.</p>`
+  }
+};
+let curDoc = null;
+function renderDoc(){
+  if (!curDoc) return;
+  $('#mTitle').textContent = t(curDoc);
+  $('#mBody').innerHTML = DOCS[lang][curDoc]();
+  $('#mBody').scrollTop = 0;
+}
+function openDoc(k){ curDoc = k; renderDoc(); $('#modal').hidden = false; }
+function closeDoc(){ $('#modal').hidden = true; curDoc = null; }
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-doc]');
+  if (a) { e.preventDefault(); openDoc(a.dataset.doc); }
+});
+$('#mClose').onclick = closeDoc;
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeDoc(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeDoc(); });
 
 /* ---------- init ---------- */
 renderSize();
