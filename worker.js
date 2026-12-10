@@ -16,6 +16,9 @@ const MEDIA_MAX_CHARS = 700 * 1024;       // 写真・ボイスの最大サイ�
 const MEDIA_INTERVAL_MS = 3000;
 const IMAGE_MIME = ['image/jpeg', 'image/webp', 'image/png'];
 const AUDIO_MIME = /^audio\/(webm|ogg|mp4|mpeg|aac)(;.*)?$/;
+const LOBBY_BACKLOG = 30;                 // 全体チャット：新しく入った人に見せる直近の件数（メモリのみ）
+const LOBBY_INTERVAL_MS = 2000;
+const LOBBY_MUTE_REPORTS = 3;             // 別々の3人から通報されたら全体チャットで発言停止
 const AGES = ['18-19', '20s', '30s', '40s', '50+'];
 const GENDERS = ['m', 'f', 'x'];
 
@@ -56,6 +59,10 @@ export class Matcher {
   constructor(state, env) {
     this.state = state;
     this.env = env;
+    // 全体チャットの直近ログと通報数はメモリだけに置く（保存しない・再起動で消える）
+    this.lobbyLog = [];
+    this.lobbyReports = new Map(); // pub -> Set(通報した人のpub)
+    this.lobbySeq = 0;
   }
 
   async fetch(req) {
@@ -86,8 +93,16 @@ export class Matcher {
   broadcastOnline() {
     const all = this.state.getWebSockets();
     const n = all.length;
-    for (const s of all) this.send(s, { t: 'online', n });
+    const ln = all.filter(s => this.att(s).lobby).length;
+    for (const s of all) { this.send(s, { t: 'online', n }); this.send(s, { t: 'lobby_count', n: ln }); }
   }
+
+  lobbyMembers() { return this.state.getWebSockets().filter(s => this.att(s).lobby); }
+  broadcastLobbyCount() {
+    const ms = this.lobbyMembers(); const n = ms.length;
+    for (const s of this.state.getWebSockets()) this.send(s, { t: 'lobby_count', n });
+  }
+  lobbyMuted(pub) { const r = this.lobbyReports.get(pub); return !!(r && r.size >= LOBBY_MUTE_REPORTS); }
 
   roomMembers(room, exclude) {
     return this.state.getWebSockets()
@@ -312,6 +327,43 @@ export class Matcher {
 
     if (m.t === 'dm') { await this.dm(ws, a, m); return; }
 
+    // ---------- 全体チャット ----------
+    if (m.t === 'lobby_join') {
+      this.setAtt(ws, { lobby: true, lprof: cleanProfile(m.prof) });
+      this.send(ws, { t: 'lobby_hist', items: this.lobbyLog.filter(x => !this.lobbyMuted(x.pub)) });
+      this.broadcastLobbyCount();
+      return;
+    }
+    if (m.t === 'lobby_leave') {
+      if (a.lobby) { this.setAtt(ws, { lobby: false }); this.broadcastLobbyCount(); }
+      return;
+    }
+    if (m.t === 'lobby_msg' && a.lobby) {
+      const now = Date.now();
+      if (now - (a.lastLobby || 0) < LOBBY_INTERVAL_MS) return this.send(ws, { t: 'lobby_fail', reason: 'rate' });
+      if (this.lobbyMuted(a.pub)) return this.send(ws, { t: 'lobby_fail', reason: 'muted' });
+      const text = String(m.text || '').trim().slice(0, 200);
+      if (!text) return;
+      this.setAtt(ws, { lastLobby: now });
+      const p = a.lprof || {};
+      const item = { id: ++this.lobbySeq, pub: a.pub, country: a.country, name: p.name || '', age: p.age || '', gender: p.gender || '', text, ts: now };
+      this.lobbyLog.push(item);
+      if (this.lobbyLog.length > LOBBY_BACKLOG) this.lobbyLog.splice(0, this.lobbyLog.length - LOBBY_BACKLOG);
+      const out = JSON.stringify({ t: 'lobby_msg', ...item });
+      for (const s of this.lobbyMembers()) { try { s.send(out); } catch (_) {} }
+      return;
+    }
+    if (m.t === 'lobby_report' && HEX32.test(String(m.pub || '')) && m.pub !== a.pub) {
+      const set = this.lobbyReports.get(m.pub) || new Set();
+      set.add(a.pub); this.lobbyReports.set(m.pub, set);
+      if (set.size === LOBBY_MUTE_REPORTS) {
+        // 発言停止になった人の過去ログも消し、全員の画面からも消す
+        this.lobbyLog = this.lobbyLog.filter(x => x.pub !== m.pub);
+        for (const s of this.lobbyMembers()) this.send(s, { t: 'lobby_purge', pub: m.pub });
+      }
+      return;
+    }
+
     if (m.t === 'block' && HEX32.test(String(m.pub || ''))) {
       await this.state.storage.put(`blk:${a.pub}:${m.pub}`, Date.now());
       return;
@@ -323,11 +375,13 @@ export class Matcher {
 
   async webSocketClose(ws) {
     this.leaveRoom(ws);
+    this.setAtt(ws, { lobby: false });
     this.broadcastOnline();
   }
 
   async webSocketError(ws) {
     this.leaveRoom(ws);
+    this.setAtt(ws, { lobby: false });
     this.broadcastOnline();
   }
 }
