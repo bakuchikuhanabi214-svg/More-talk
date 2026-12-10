@@ -220,6 +220,15 @@ export class Matcher {
 
     if (m.t === 'leave') { this.leaveRoom(ws); return; }
 
+    // 入力中の通知（保存せず、同じ部屋の他の人に中継するだけ）
+    if (m.t === 'typing' && a.st === 'room') {
+      const now = Date.now();
+      if (now - (a.lastTyping || 0) < 1000) return;
+      this.setAtt(ws, { lastTyping: now });
+      for (const s of this.roomMembers(a.room, ws)) this.send(s, { t: 'typing', from: a.label });
+      return;
+    }
+
     if (m.t === 'msg' && a.st === 'room') {
       const now = Date.now();
       if (now - (a.last || 0) < MIN_INTERVAL_MS) return;

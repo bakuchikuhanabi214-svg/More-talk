@@ -110,6 +110,16 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 .av span{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px}
 .av.me{box-shadow:2px 2px 0 var(--ink)}
 .av.gone{opacity:.35;text-decoration:line-through}
+.cbtns{display:flex;gap:8px;flex:none}
+.next{background:var(--sun);color:var(--ink);border:var(--bd);border-radius:12px;padding:8px 14px;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap}
+.next:active,.exit:active{transform:translate(2px,2px)}
+.typing{display:flex;align-items:center;gap:8px;padding:0 16px 8px;font-size:12.5px;font-weight:800;color:var(--mute);min-height:22px}
+.typing[hidden]{visibility:hidden;display:flex}
+.typing .dots{display:flex;gap:4px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;padding:6px 9px}
+.typing .dots i{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:tp 1s infinite}
+.typing .dots i:nth-child(2){animation-delay:.15s}
+.typing .dots i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 .exit{background:var(--pink);color:var(--ink);border:var(--bd);border-radius:12px;padding:8px 14px;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap}
 .log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:12px}
 .sys{align-self:center;font-size:12.5px;font-weight:700;background:var(--sun);border:2px solid var(--ink);border-radius:10px;padding:6px 12px;text-align:center;max-width:92%}
@@ -237,9 +247,13 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 <section id="s-chat" class="screen">
   <div class="chead">
     <div class="crew" id="crew"></div>
-    <button class="exit" id="exit" data-i="exit"></button>
+    <div class="cbtns">
+      <button class="next" id="next" data-i="next"></button>
+      <button class="exit" id="exit" data-i="exit"></button>
+    </div>
   </div>
   <div class="log" id="log"></div>
+  <div class="typing" id="typing" hidden><span class="dots"><i></i><i></i><i></i></span><span id="typingText"></span></div>
   <div class="bar">
     <input id="text" maxlength="300" autocomplete="off" enterkeyhint="send">
     <button class="send" id="send" data-i="send"></button>
@@ -285,7 +299,7 @@ const I18N = {
     wait_title: '{n}人でつながる相手をさがし中…',
     wait_any: 'どこの国の人とでもつなぎます。', wait_same: '同じ国の人とつなぎます。', wait_pick: '{c}の人とつなぎます。',
     wait_hint: 'この画面のままお待ちください。',
-    cancel: 'やめる', exit: '退出', send: '送信',
+    cancel: 'やめる', exit: '退出', send: '送信', next: '次の相手 ▶', typing1: '{who} が入力中…', typingN: '{who} が入力中…',
     ph: 'メッセージを入力', ph_end: 'チャットは終了しました',
     online: '{n}人オンライン', offline: 'オフライン',
     region: 'お住まいの地域からはご利用いただけません。',
@@ -316,7 +330,7 @@ const I18N = {
     wait_title: 'Looking for {n} people to chat with…',
     wait_any: 'Matching with people from anywhere.', wait_same: 'Matching with people from your country.', wait_pick: 'Matching with people from {c}.',
     wait_hint: 'Please keep this screen open.',
-    cancel: 'Cancel', exit: 'Leave', send: 'Send',
+    cancel: 'Cancel', exit: 'Leave', send: 'Send', next: 'Next ▶', typing1: '{who} is typing…', typingN: '{who} are typing…',
     ph: 'Type a message', ph_end: 'This chat has ended',
     online: '{n} online', offline: 'Offline',
     region: 'This service isn\'t available in your region.',
@@ -477,12 +491,13 @@ function handle(m){
     else { alert(t('region')); show('s-home'); }
   }
   else if (m.t === 'matched') startChat(m);
-  else if (m.t === 'msg') addMsg(m.from, m.text);
+  else if (m.t === 'msg') { stopTyping(m.from); addMsg(m.from, m.text); }
+  else if (m.t === 'typing') showTyping(m.from);
   else if (m.t === 'left') {
-    const l = members.find(x => x.label === m.who); if (l) l.gone = true;
+    const l = members.find(x => x.label === m.who); if (l) { l.gone = true; stopTyping(members.indexOf(l)); }
     renderCrew(); sys($('#log'), t('left', { who: m.who, n: m.remaining }));
   } else if (m.t === 'ended') {
-    members.forEach((x, i) => { if (i !== me) x.gone = true; }); renderCrew();
+    members.forEach((x, i) => { if (i !== me) x.gone = true; }); renderCrew(); clearTyping();
     sys($('#log'), t('ended'), true); lock(true); againBtn(t('again'), join);
   }
   else if (m.t === 'dm') receiveDm(m);
@@ -510,7 +525,7 @@ function startChat(m){
     c.country = x.country; c.met = now; c.last = Math.max(c.last || 0, now);
   });
   saveContacts(); renderBadge();
-  $('#log').innerHTML = ''; lock(false); renderCrew(); show('s-chat');
+  $('#log').innerHTML = ''; clearTyping(); lock(false); renderCrew(); show('s-chat');
   sys($('#log'), t('matched', { n: members.length, me: members[me].label }));
   const cs = [...new Set(members.filter((_, i) => i !== me).map(x => x.country))].map(c => `${flag(c)} ${cname(c)}`).join(' · ');
   sys($('#log'), t('others', { c: cs }));
@@ -557,7 +572,31 @@ function submit(){
 }
 $('#send').onclick = submit;
 $('#text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); submit(); } });
-$('#exit').onclick = () => { send({ t: 'leave' }); show('s-home'); };
+$('#exit').onclick = () => { send({ t: 'leave' }); clearTyping(); show('s-home'); };
+$('#next').onclick = () => { send({ t: 'leave' }); clearTyping(); join(); };
+
+/* ---------- typing indicator ---------- */
+const typingUntil = {};   // label index -> timestamp
+let typingTimer = null, lastTypingSent = 0;
+$('#text').addEventListener('input', () => {
+  if ($('#text').disabled || !$('#text').value.trim()) return;
+  const now = Date.now();
+  if (now - lastTypingSent > 1500) { lastTypingSent = now; send({ t: 'typing' }); }
+});
+function showTyping(from){ if (from === me) return; typingUntil[from] = Date.now() + 3500; renderTyping(); }
+function stopTyping(from){ delete typingUntil[from]; renderTyping(); }
+function clearTyping(){ for (const k in typingUntil) delete typingUntil[k]; lastTypingSent = 0; renderTyping(); }
+function renderTyping(){
+  const now = Date.now();
+  for (const k in typingUntil) if (typingUntil[k] <= now) delete typingUntil[k];
+  const who = Object.keys(typingUntil).map(Number).filter(i => members[i] && !members[i].gone)
+    .map(i => `${flag(members[i].country)} ${members[i].label}`);
+  const el = $('#typing');
+  if (!who.length) { el.hidden = true; clearTimeout(typingTimer); typingTimer = null; return; }
+  $('#typingText').textContent = t(who.length > 1 ? 'typingN' : 'typing1', { who: who.join(lang === 'ja' ? '・' : ', ') });
+  el.hidden = false;
+  clearTimeout(typingTimer); typingTimer = setTimeout(renderTyping, 600);
+}
 
 /* ---------- history & DM ---------- */
 function receiveDm(m){
