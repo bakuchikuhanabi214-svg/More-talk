@@ -11,6 +11,19 @@ const INBOX_MAX = 50;                    // 相手がオフライン中に溜め
 const INBOX_TTL_MS = 7 * 24 * 3600 * 1000; // 7日で破棄
 const HEX32 = /^[a-f0-9]{32}$/;
 const HEX64 = /^[a-f0-9]{64}$/;
+const AGES = ['18-19', '20s', '30s', '40s', '50+'];
+const GENDERS = ['m', 'f', 'x'];
+
+// プロフィールの検証（不正な値は空にする）
+function cleanProfile(p) {
+  p = p && typeof p === 'object' ? p : {};
+  const name = String(p.name || '')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/\s+/g, ' ').trim().slice(0, 12);
+  const age = AGES.includes(p.age) ? p.age : '';
+  const gender = GENDERS.includes(p.gender) ? p.gender : '';
+  return { name, age, gender };
+}
 
 export default {
   async fetch(req, env) {
@@ -138,7 +151,7 @@ export class Matcher {
     }
     await this.state.storage.put(met);
 
-    const members = group.map((g, i) => ({ label: LABELS[i], idx: i, country: g.a.country, pub: g.a.pub }));
+    const members = group.map((g, i) => ({ label: LABELS[i], idx: i, country: g.a.country, pub: g.a.pub, ...(g.a.prof || {}) }));
     group.forEach((g, i) => this.send(g.s, { t: 'matched', you: i, members }));
     return true;
   }
@@ -207,7 +220,7 @@ export class Matcher {
       let want = String(m.want || 'ANY').toUpperCase();
       if (want === 'SAME') want = a.country;
       else if (want !== 'ANY' && !/^[A-Z]{2}$/.test(want)) want = 'ANY';
-      this.setAtt(ws, { st: 'wait', size, want, since: Date.now() });
+      this.setAtt(ws, { st: 'wait', size, want, since: Date.now(), prof: cleanProfile(m.prof) });
       this.send(ws, { t: 'waiting' });
       await this.tryMatch(ws);
       return;

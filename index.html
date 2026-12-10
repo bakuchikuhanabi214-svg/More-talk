@@ -74,6 +74,16 @@ select{width:100%;border:var(--bd);background:var(--paper);border-radius:14px;pa
 select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--ink)}
 .hint{font-size:12px;color:var(--mute);margin:10px 2px 0;line-height:1.6;font-weight:600}
 
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field label{display:block;font-size:12.5px;font-weight:800;color:var(--mute);margin:0 0 6px 2px}
+.field input{width:100%;border:var(--bd);background:var(--paper);border-radius:14px;padding:13px 14px;font-size:16px;font-weight:700;color:var(--ink);outline:none}
+.field input:focus{box-shadow:3px 3px 0 var(--indigo)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:var(--bd);background:var(--paper);border-radius:99px;padding:8px 14px;font-size:14px;font-weight:800;cursor:pointer;color:var(--ink)}
+.chips button.sel{background:var(--indigo);color:#fff;box-shadow:2px 2px 0 var(--ink)}
+.meta{font-size:11px;font-weight:800;color:var(--mute);margin-left:2px;white-space:nowrap}
+.av{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .hist-btn{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--paper);border:var(--bd);
   border-radius:16px;padding:14px 16px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:var(--sh);margin-bottom:18px;color:var(--ink)}
 .hist-btn:active{transform:translate(4px,4px);box-shadow:none}
@@ -217,6 +227,23 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
       <p class="hint" data-i="hint_country"></p>
     </div>
 
+    <div class="card">
+      <h3><span class="num">3</span><span data-i="q_prof"></span></h3>
+      <div class="field">
+        <label for="pName" data-i="f_name"></label>
+        <input id="pName" maxlength="12" autocomplete="off">
+      </div>
+      <div class="field">
+        <label data-i="f_age"></label>
+        <div class="chips" id="pAge"></div>
+      </div>
+      <div class="field">
+        <label data-i="f_gender"></label>
+        <div class="chips" id="pGender"></div>
+      </div>
+      <p class="hint" data-i="hint_prof"></p>
+    </div>
+
     <button class="hist-btn" id="histBtn"><span>🕘 <span data-i="hist"></span></span><span class="bd" id="bd" hidden>0</span></button>
 
     <label class="agree">
@@ -290,6 +317,11 @@ const I18N = {
     hero: 'もっと、<mark>誰か</mark>と<br>話そう。',
     lead: '人数と相手の国を選んで、ワンタップでランダムにマッチ。登録なし・テキストだけの匿名チャットです。',
     q_size: '何人で話す？', q_country: 'どこの国の人と？',
+    q_prof: 'あなたのプロフィール（任意）', f_name: 'ニックネーム（12文字まで）', name_ph: '未入力なら A・B などで表示',
+    f_age: '年代', f_gender: '性別', none: '非公開',
+    age_18: '18〜19歳', age_20: '20代', age_30: '30代', age_40: '40代', age_50: '50代以上',
+    g_m: '男性', g_f: '女性', g_x: 'その他',
+    hint_prof: '選んだ内容は相手に表示されます。本名や連絡先は入れないでください。',
     unit: '人（あなたを含む）', any: 'どこでもOK', same: '自分と同じ国',
     pick_ph: '国を指定する…',
     hint_country: '国を絞るほど、マッチングに時間がかかることがあります。',
@@ -321,6 +353,11 @@ const I18N = {
     hero: 'Talk to<br><mark>more</mark> people.',
     lead: 'Pick the group size and where they\'re from, then tap once to get matched at random. No sign-up, text-only, anonymous.',
     q_size: 'How many people?', q_country: 'Where are they from?',
+    q_prof: 'Your profile (optional)', f_name: 'Nickname (up to 12 chars)', name_ph: 'Shown as A, B… if empty',
+    f_age: 'Age', f_gender: 'Gender', none: 'Prefer not to say',
+    age_18: '18–19', age_20: '20s', age_30: '30s', age_40: '40s', age_50: '50+',
+    g_m: 'Male', g_f: 'Female', g_x: 'Other',
+    hint_prof: 'Other people will see this. Don\'t use your real name or contact info.',
     unit: 'people (including you)', any: 'Anywhere', same: 'My country',
     pick_ph: 'Pick a country…',
     hint_country: 'The narrower you go, the longer matching may take.',
@@ -379,7 +416,41 @@ function saveContacts(){
   LS.set('mt-contacts', contacts);
 }
 const colorOf = pub => parseInt(pub.slice(0, 2), 16) % 6;
-const nameOf = c => `${flag(c.country)} #${c.pub.slice(0, 4)}`;
+const nameOf = c => `${flag(c.country)} ${c.name || '#' + c.pub.slice(0, 4)}`;
+
+/* ---------- profile ---------- */
+const AGE_KEYS = { '18-19': 'age_18', '20s': 'age_20', '30s': 'age_30', '40s': 'age_40', '50+': 'age_50' };
+const GENDER_KEYS = { m: 'g_m', f: 'g_f', x: 'g_x' };
+const GENDER_ICON = { m: '♂', f: '♀', x: '⚧' };
+let prof = LS.get('mt-prof', { name: '', age: '', gender: '' });
+const saveProf = () => LS.set('mt-prof', prof);
+function buildChips(box, keys, field){
+  box.innerHTML = '';
+  const opts = [['', 'none'], ...Object.entries(keys)];
+  for (const [v, k] of opts) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k);
+    b.classList.toggle('sel', (prof[field] || '') === v);
+    b.onclick = () => { prof[field] = v; saveProf(); buildChips(box, keys, field); };
+    box.appendChild(b);
+  }
+}
+function renderProf(){
+  $('#pName').placeholder = t('name_ph');
+  if (document.activeElement !== $('#pName')) $('#pName').value = prof.name || '';
+  buildChips($('#pAge'), AGE_KEYS, 'age');
+  buildChips($('#pGender'), GENDER_KEYS, 'gender');
+}
+$('#pName').addEventListener('input', e => { prof.name = e.target.value.slice(0, 12); saveProf(); });
+// 表示名：ニックネームがなければ A・B などのラベル
+const dispName = x => (x && x.name) ? x.name : (x ? x.label : '?');
+// 年代・性別の短い表示（例：「20代・♀」）
+function metaOf(x){
+  if (!x) return '';
+  const parts = [];
+  if (x.age && AGE_KEYS[x.age]) parts.push(t(AGE_KEYS[x.age]));
+  if (x.gender && GENDER_ICON[x.gender]) parts.push(GENDER_ICON[x.gender]);
+  return parts.join('・');
+}
 
 let ws = null, authed = false, queue = [], retry = null;
 let size = 3, want = 'ANY', myCountry = 'XX', me = -1, members = [], lastOnline = null, curThread = null;
@@ -396,7 +467,7 @@ function applyLang(){
   if (!$('#modal').hidden) renderDoc();
   $('#thText').placeholder = t('dm_ph');
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  buildPick(); renderOnline(); renderBadge();
+  buildPick(); renderOnline(); renderBadge(); renderProf();
   if ($('#s-chat').classList.contains('on')) renderCrew();
   $('#text').placeholder = $('#text').disabled ? t('ph_end') : t('ph');
   if ($('#s-hist').classList.contains('on')) renderHist();
@@ -477,7 +548,7 @@ function join(){
   const who = want === 'ANY' ? t('wait_any') : want === 'SAME' ? t('wait_same') : t('wait_pick', { c: `${flag(want)} ${cname(want)}` });
   $('#waitSub').textContent = who + '\n' + t('wait_hint');
   show('s-wait');
-  ready(() => send({ t: 'join', size, want }));
+  ready(() => send({ t: 'join', size, want, prof }));
 }
 $('#start').onclick = join;
 $('#cancel').onclick = () => { send({ t: 'cancel' }); show('s-home'); };
@@ -495,7 +566,7 @@ function handle(m){
   else if (m.t === 'typing') showTyping(m.from);
   else if (m.t === 'left') {
     const l = members.find(x => x.label === m.who); if (l) { l.gone = true; stopTyping(members.indexOf(l)); }
-    renderCrew(); sys($('#log'), t('left', { who: m.who, n: m.remaining }));
+    renderCrew(); sys($('#log'), t('left', { who: l ? dispName(l) : m.who, n: m.remaining }));
   } else if (m.t === 'ended') {
     members.forEach((x, i) => { if (i !== me) x.gone = true; }); renderCrew(); clearTyping();
     sys($('#log'), t('ended'), true); lock(true); againBtn(t('again'), join);
@@ -522,11 +593,12 @@ function startChat(m){
   members.forEach((x, i) => {
     if (i === me || !x.pub) return;
     const c = contacts[x.pub] || (contacts[x.pub] = { pub: x.pub, msgs: [], unread: 0, blocked: false });
-    c.country = x.country; c.met = now; c.last = Math.max(c.last || 0, now);
+    c.country = x.country; c.name = x.name || ''; c.age = x.age || ''; c.gender = x.gender || '';
+    c.met = now; c.last = Math.max(c.last || 0, now);
   });
   saveContacts(); renderBadge();
   $('#log').innerHTML = ''; clearTyping(); lock(false); renderCrew(); show('s-chat');
-  sys($('#log'), t('matched', { n: members.length, me: members[me].label }));
+  sys($('#log'), t('matched', { n: members.length, me: dispName(members[me]) }));
   const cs = [...new Set(members.filter((_, i) => i !== me).map(x => x.country))].map(c => `${flag(c)} ${cname(c)}`).join(' · ');
   sys($('#log'), t('others', { c: cs }));
   $('#text').focus();
@@ -539,7 +611,10 @@ function renderCrew(){
     c.style.background = COLORS[i % 6] + '55';
     const dot = document.createElement('span'); dot.style.background = COLORS[i % 6]; dot.textContent = x.label;
     c.appendChild(dot);
-    c.appendChild(document.createTextNode(flag(x.country) + (i === me ? ' ' + t('you') : '')));
+    const m = metaOf(x);
+    c.appendChild(document.createTextNode(`${flag(x.country)} ${x.name ? x.name : ''}${i === me ? (x.name ? '' : t('you')) : ''}`.trim()));
+    if (m) { const s2 = document.createElement('small'); s2.className = 'meta'; s2.textContent = m; c.appendChild(s2); }
+    c.title = [dispName(x), m].filter(Boolean).join(' ');
     box.appendChild(c);
   });
 }
@@ -555,7 +630,8 @@ function addMsg(from, text){
     const who = document.createElement('div'); who.className = 'who';
     const x = members[from];
     const dot = document.createElement('span'); dot.style.background = COLORS[from % 6]; dot.textContent = x ? x.label : '?';
-    who.appendChild(dot); who.appendChild(document.createTextNode(x ? flag(x.country) : ''));
+    who.appendChild(dot); who.appendChild(document.createTextNode(x ? `${flag(x.country)} ${x.name || ''}`.trim() : ''));
+    const m = metaOf(x); if (m) { const s2 = document.createElement('span'); s2.className = 'meta'; s2.style.cssText = 'border:0;width:auto;height:auto'; s2.textContent = m; who.appendChild(s2); }
     w.appendChild(who);
   }
   const b = document.createElement('div'); b.className = 'bubble'; b.textContent = text;
@@ -590,7 +666,7 @@ function renderTyping(){
   const now = Date.now();
   for (const k in typingUntil) if (typingUntil[k] <= now) delete typingUntil[k];
   const who = Object.keys(typingUntil).map(Number).filter(i => members[i] && !members[i].gone)
-    .map(i => `${flag(members[i].country)} ${members[i].label}`);
+    .map(i => `${flag(members[i].country)} ${dispName(members[i])}`);
   const el = $('#typing');
   if (!who.length) { el.hidden = true; clearTimeout(typingTimer); typingTimer = null; return; }
   $('#typingText').textContent = t(who.length > 1 ? 'typingN' : 'typing1', { who: who.join(lang === 'ja' ? '・' : ', ') });
@@ -620,7 +696,7 @@ function renderHist(){
     const r = document.createElement('button'); r.className = 'row' + (c.blocked ? ' blocked' : '');
     const face = document.createElement('div'); face.className = 'face'; face.style.background = COLORS[colorOf(c.pub)]; face.textContent = flag(c.country);
     const mid = document.createElement('div'); mid.className = 'mid';
-    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = `#${c.pub.slice(0, 4)}` + (c.blocked ? ` · ${t('blocked_tag')}` : '');
+    const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = (c.name || `#${c.pub.slice(0, 4)}`) + (metaOf(c) ? ` · ${metaOf(c)}` : '') + (c.blocked ? ` · ${t('blocked_tag')}` : '');
     const last = c.msgs[c.msgs.length - 1];
     const sub = document.createElement('div'); sub.className = 'sub';
     sub.textContent = last ? `${last.me ? '→ ' : ''}${last.text}` : `${t('met_on', { d: dfmt(c.met || c.last || Date.now()) })} · ${t('no_msg')}`;
@@ -716,6 +792,7 @@ const DOCS = {
 <h4>1. 取得・保存する情報</h4>
 <ul>
 <li><b>チャットのメッセージ</b>：会話中の相手に中継するだけで、サーバーには保存しません。</li>
+<li><b>プロフィール</b>：ニックネーム・年代・性別（すべて任意）は、マッチした相手に表示するためだけに使い、サーバーには保存しません。お使いのブラウザに保存されます。</li>
 <li><b>国情報</b>：アクセス元のIPアドレスから判定した国コードです。マッチングのために一時的に使い、保存しません。</li>
 <li><b>匿名ID</b>：お使いのブラウザで自動的に作られる、他の利用者から見える「公開ID」と、本人確認用の「秘密キー」です。サーバーには公開IDと秘密キーのハッシュ値（元の値に戻せない形）を保存します。氏名やメールアドレスなど、個人を特定する情報は含みません。</li>
 <li><b>会話した相手の記録</b>：同じ部屋で話した利用者同士の公開IDの組を、サーバーに保存します（履歴からメッセージを送れるか確認するため）。</li>
@@ -775,6 +852,7 @@ const DOCS = {
 <h4>1. What we collect and store</h4>
 <ul>
 <li><b>Chat messages</b>: only relayed to the people in your conversation, never stored on the server.</li>
+<li><b>Profile</b>: your nickname, age range and gender (all optional) are only shown to the people you are matched with and are not stored on the server. They are saved in your browser.</li>
 <li><b>Country</b>: a country code derived from your IP address, used temporarily for matching and not stored.</li>
 <li><b>Anonymous ID</b>: created automatically in your browser. It consists of a public ID (visible to other users) and a secret key (used to prove it's you). The server stores the public ID and a one-way hash of the secret key. It contains no personally identifying information such as name or email.</li>
 <li><b>Record of who you talked to</b>: the server stores pairs of public IDs for users who shared a room, so it can check whether a message from History is allowed.</li>
