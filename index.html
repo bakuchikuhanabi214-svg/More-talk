@@ -97,6 +97,14 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
   background:var(--indigo);color:#fff;box-shadow:var(--sh);letter-spacing:.02em}
 .go:active{transform:translate(4px,4px);box-shadow:none}
 .go:disabled{background:#c9c5d6;color:#fff;box-shadow:none;transform:none;cursor:not-allowed}
+.share{display:flex;gap:10px;margin-top:14px}
+.share a,.share button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:var(--bd);border-radius:14px;padding:12px 8px;font-size:14.5px;font-weight:900;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 var(--ink);font-family:inherit}
+.share a:active,.share button:active{transform:translate(3px,3px);box-shadow:none}
+.share .x{background:#17151f;color:#fff}
+.share .line{background:#06c755;color:#fff}
+.share .copy{background:var(--paper);color:var(--ink)}
+.share-wait{width:100%;max-width:340px}
+.share-note{font-size:13px;color:var(--mute);font-weight:700;margin-top:6px}
 .foot{color:var(--mute);font-size:12px;text-align:center;line-height:1.8;margin-top:18px;font-weight:600}
 
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
@@ -287,6 +295,7 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
       <span id="agreeText"></span>
     </label>
     <button class="go" id="start" disabled data-i="start"></button>
+    <div class="share" data-share="home"></div>
     <p class="foot" id="foot"></p>
     <p class="foot"><a href="#" data-doc="terms" id="lkT"></a> · <a href="#" data-doc="privacy" id="lkP"></a></p>
   </div>
@@ -302,6 +311,8 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
     <div class="orbit"><i></i><i></i><i></i><i></i></div>
     <div class="wt" id="waitText"></div>
     <div class="ws" id="waitSub"></div>
+    <div class="share-note" data-i="share_wait"></div>
+    <div class="share share-wait" data-share="wait"></div>
     <button class="ghost" id="cancel" data-i="cancel"></button>
   </div>
 </section>
@@ -391,6 +402,10 @@ const I18N = {
     matched: '{n}人がつながりました（あなたは {me}）', others: '相手の国：{c}',
     left: '{who}さんが退出しました（残り{n}人）', ended: '相手がいなくなりました',
     again: '次をさがす', lost: '接続が切れました', reconnect: '最初に戻る', you: 'あなた',
+    share_x: '𝕏 シェア', share_line: 'LINE', share_copy: '🔗 コピー', copied: 'リンクをコピーしました',
+    share_wait: '待ってる間に、友達を呼んでマッチ率アップ👇',
+    share_text: '人数も国も選べる匿名チャット「More talk」\n写真やボイスも送れる！今すぐ誰かとマッチしよう👇',
+    share_text_wait: '今「More talk」で話し相手を待ってます！\n今入れば、たぶんマッチします👇',
     hist: '履歴', hist_empty: 'まだ誰とも話していません。<br>チャットで話した人がここに並びます。',
     hist_note: '話した人にあとからメッセージを送れます。気に入らない相手はブロックできます。',
     met_on: '{d} に会話', no_msg: 'メッセージなし',
@@ -439,6 +454,10 @@ const I18N = {
     matched: '{n} people connected (you are {me})', others: 'From: {c}',
     left: '{who} left ({n} remaining)', ended: 'Everyone else has left',
     again: 'Find new people', lost: 'Connection lost', reconnect: 'Back to start', you: 'you',
+    share_x: '𝕏 Share', share_line: 'LINE', share_copy: '🔗 Copy', copied: 'Link copied',
+    share_wait: 'While you wait, invite friends to get matched faster 👇',
+    share_text: 'More talk: anonymous chat where you pick the group size and country.\nPhotos and voice messages too 👇',
+    share_text_wait: 'I\'m waiting for someone to talk to on More talk right now.\nJoin and you\'ll probably match with me 👇',
     hist: 'History', hist_empty: 'No one yet.<br>People you chat with will show up here.',
     hist_note: 'You can message people you\'ve talked to later. Block anyone you don\'t want to hear from.',
     met_on: 'Met {d}', no_msg: 'No messages yet',
@@ -532,7 +551,7 @@ function applyLang(){
   if (!$('#modal').hidden) renderDoc();
   $('#thText').placeholder = t('dm_ph');
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  buildPick(); renderOnline(); renderBadge(); renderProf(); renderMode(); if (forcedRoom) renderLock();
+  buildPick(); renderOnline(); renderBadge(); renderProf(); renderMode(); renderShare(); if (forcedRoom) renderLock();
   if ($('#s-chat').classList.contains('on')) renderCrew();
   $('#text').placeholder = $('#text').disabled ? t('ph_end') : t('ph');
   if ($('#s-hist').classList.contains('on')) renderHist();
@@ -1103,6 +1122,26 @@ document.addEventListener('click', e => {
 $('#mClose').onclick = closeDoc;
 $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeDoc(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal').hidden) closeDoc(); });
+
+/* ---------- share ---------- */
+const SITE = 'https://talk.emojiclash.com/';
+function renderShare(){
+  document.querySelectorAll('[data-share]').forEach(box => {
+    const text = t(box.dataset.share === 'wait' ? 'share_text_wait' : 'share_text');
+    box.innerHTML = '';
+    const x = document.createElement('a'); x.className = 'x'; x.target = '_blank'; x.rel = 'noopener';
+    x.href = 'https://x.com/intent/post?' + new URLSearchParams({ text, url: SITE, hashtags: 'MoreTalk' });
+    x.textContent = t('share_x');
+    const ln = document.createElement('a'); ln.className = 'line'; ln.target = '_blank'; ln.rel = 'noopener';
+    ln.href = 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(SITE);
+    ln.textContent = t('share_line');
+    const cp = document.createElement('button'); cp.className = 'copy'; cp.type = 'button'; cp.textContent = t('share_copy');
+    cp.onclick = async () => {
+      try { await navigator.clipboard.writeText(SITE); toast(t('copied')); } catch (_) { prompt('URL', SITE); }
+    };
+    box.append(x, ln, cp);
+  });
+}
 
 /* ---------- init ---------- */
 renderSize();
