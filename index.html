@@ -263,6 +263,16 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
     <h1 class="hero" id="hero"></h1>
     <p class="lead" data-i="lead"></p>
 
+    <label class="agree">
+      <input type="checkbox" id="agree">
+      <span id="agreeText"></span>
+    </label>
+    <p class="need" id="needGrad" data-i="need_grad" hidden></p>
+    <button class="go" id="start" disabled>💬 <span id="startText"></span></button>
+    <div style="height:12px"></div>
+    <button class="hist-btn" id="histBtn"><span>🕘 <span data-i="hist"></span></span><span class="bd" id="bd" hidden>0</span></button>
+
+
     <div class="card">
       <h3><span class="num">1</span><span data-i="q_grad"></span></h3>
       <div class="chips big" id="pGrad"></div>
@@ -303,14 +313,6 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
       <p class="hint" data-i="hint_prof"></p>
     </div>
 
-    <label class="agree">
-      <input type="checkbox" id="agree">
-      <span id="agreeText"></span>
-    </label>
-    <p class="need" id="needGrad" data-i="need_grad" hidden></p>
-    <button class="go" id="start" disabled>💬 <span id="startText"></span></button>
-    <div style="height:16px"></div>
-    <button class="hist-btn" id="histBtn"><span>🕘 <span data-i="hist"></span></span><span class="bd" id="bd" hidden>0</span></button>
     <div class="share" data-share="home"></div>
     <p class="foot" id="foot"></p>
     <p class="foot"><a href="#" data-doc="terms" id="lkT"></a> · <a href="#" data-doc="privacy" id="lkP"></a></p>
