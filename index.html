@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>しごトーク｜卒年別の匿名就活チャット</title>
-<meta name="description" content="27卒・28卒・29卒…卒年ごとの部屋で、就活の本音を匿名で話せるチャット。ESや面接の悩み、内定の話まで。登録なし・無料。">
+<title>しごトーク｜卒年を選べる匿名就活チャット</title>
+<meta name="description" content="27卒・28卒・29卒…話したい相手の卒年を選んで、就活の本音を匿名で1対1で話せるチャット。ESや面接の悩み、内定の話まで。登録なし・無料。">
 <meta name="theme-color" content="#f4efe6">
 <link rel="canonical" href="https://talk.emojiclash.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="しごトーク">
 <meta property="og:url" content="https://talk.emojiclash.com/">
 <meta property="og:title" content="しごトーク — 就活の本音、同期と話そう。">
-<meta property="og:description" content="卒年ごとの部屋で、就活の悩みを匿名で話せるチャット。登録なし・無料。">
-<meta property="og:image" content="https://talk.emojiclash.com/og.png?v=2">
+<meta property="og:description" content="相手の卒年を選んで、就活の悩みを匿名で話せるチャット。登録なし・無料。">
+<meta property="og:image" content="https://talk.emojiclash.com/og.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="しごトーク — 就活の本音、同期と話そう。">
-<meta name="twitter:description" content="卒年ごとの部屋で、就活の悩みを匿名で話せるチャット。登録なし・無料。">
-<meta name="twitter:image" content="https://talk.emojiclash.com/og.png?v=2">
+<meta name="twitter:description" content="相手の卒年を選んで、就活の悩みを匿名で話せるチャット。登録なし・無料。">
+<meta name="twitter:image" content="https://talk.emojiclash.com/og.png?v=3">
 <style>
 :root{
   --bg:#f4efe6; --ink:#17151f; --paper:#fff; --indigo:#5b4bff; --sun:#ffd84d;
@@ -274,7 +274,20 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
     </div>
 
     <div class="card">
-      <h3><span class="num">3</span><span data-i="q_prof"></span></h3>
+      <h3><span class="num">3</span><span data-i="q_target"></span></h3>
+      <div class="field">
+        <label data-i="f_tgrad"></label>
+        <div class="chips" id="tGrad"></div>
+      </div>
+      <div class="field">
+        <label data-i="f_tschool"></label>
+        <div class="chips" id="tSchool"></div>
+      </div>
+      <p class="hint" data-i="hint_target"></p>
+    </div>
+
+    <div class="card">
+      <h3><span class="num">4</span><span data-i="q_prof"></span></h3>
       <div class="field">
         <label for="pName" data-i="f_name"></label>
         <input id="pName" maxlength="12" autocomplete="off">
@@ -295,8 +308,7 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
       <span id="agreeText"></span>
     </label>
     <p class="need" id="needGrad" data-i="need_grad" hidden></p>
-    <button class="go" id="lobbyBtn" disabled>🏠 <span id="lobbyBtnText"></span><span class="cnt" id="lobbyCnt">0</span></button>
-    <button class="go sub" id="start" disabled>💬 <span id="startText"></span></button>
+    <button class="go" id="start" disabled>💬 <span id="startText"></span></button>
     <div style="height:16px"></div>
     <button class="hist-btn" id="histBtn"><span>🕘 <span data-i="hist"></span></span><span class="bd" id="bd" hidden>0</span></button>
     <div class="share" data-share="home"></div>
@@ -343,22 +355,6 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
   </div>
 </section>
 
-<!-- LOBBY (全体チャット) -->
-<section id="s-lobby" class="screen">
-  <div class="chead">
-    <button class="back" id="lobbyBack">←</button>
-    <div class="htitle" id="lobbyTitle"></div>
-    <span style="width:42px"></span>
-  </div>
-  <div class="tabs" id="topicTabs"></div>
-  <div class="lnote" data-i="lobby_note"></div>
-  <div class="log" id="lobbyLog"></div>
-  <div class="bar">
-    <input id="lobbyText" maxlength="200" autocomplete="off" enterkeyhint="send">
-    <button class="send" id="lobbySend" data-i="send"></button>
-  </div>
-</section>
-
 <!-- HISTORY -->
 <section id="s-hist" class="screen">
   <div class="chead">
@@ -387,8 +383,10 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 const I18N = {
   ja: {
     hero: '就活の本音、<br><mark>同期</mark>と話そう。',
-    lead: '卒年ごとの部屋で、就活の悩みを匿名で話せるチャット。ESや面接の不安、内定の話まで。登録なし・無料です。',
-    q_grad: '何卒？', q_school: '区分',
+    lead: '話したい相手の卒年を選んで、就活の悩みを匿名で1対1で話せるチャット。先輩にも同期にも聞ける。登録なし・無料です。',
+    q_grad: 'あなたは何卒？', q_school: 'あなたの区分',
+    q_target: '話したい相手', f_tgrad: '相手の卒年', f_tschool: '相手の区分', any_rand: 'ランダム', any_school: 'こだわらない',
+    hint_target: '条件を絞るほど、マッチまで時間がかかることがあります。',
     grad_27: '27卒', grad_28: '28卒', grad_29: '29卒', grad_30: '30卒', grad_ki: '既卒・第二新卒',
     sc_univ: '大学', sc_grad: '大学院', sc_junior: '短大', sc_voc: '専門', sc_kosen: '高専',
     f_bunri: '文系・理系', b_bun: '文系', b_ri: '理系', b_other: 'その他',
@@ -396,10 +394,8 @@ const I18N = {
     ind_it: 'IT・通信', ind_maker: 'メーカー', ind_shosha: '商社', ind_finance: '金融', ind_consul: 'コンサル',
     ind_media: '広告・マスコミ', ind_retail: '小売・サービス', ind_infra: 'インフラ', ind_medical: '医療・福祉',
     ind_public: '公務員', ind_other: 'その他', ind_undecided: 'まだ決めてない',
-    need_grad: '卒年を選んでください', go_lobby: '{g}の部屋に入る', go_match: '{g}の誰かと1対1で話す',
-    go_lobby0: '卒年を選んで部屋に入る', go_match0: '1対1で話す',
-    topic_chat: '雑談', topic_es: 'ES・面接', topic_industry: '業界・企業研究', topic_offer: '内定・進路', topic_worry: '悩み相談',
-    wait_g: '{g}の人をさがし中…', wait_sub: '同じ卒年の就活生とつなぎます。',
+    need_grad: 'あなたの卒年を選んでください', go_match: '{w}と話す', go_match0: 'チャットをはじめる', who_any: 'ランダムな相手',
+    wait_g: '{w}をさがし中…', wait_sub: '条件に合う就活生とつなぎます。',
     q_size: '何人で話す？', q_country: 'どこの国の人と？',
     q_mode: 'モード', mode_normal: '通常', mode_forced: '強制マッチ',
     mode_desc_normal: 'いつでも退出・次の相手へ進めます。',
@@ -436,13 +432,8 @@ const I18N = {
     again: '次をさがす', lost: '接続が切れました', reconnect: '最初に戻る', you: 'あなた',
     share_x: '𝕏 シェア', share_line: 'LINE', share_copy: '🔗 コピー', copied: 'リンクをコピーしました',
     share_wait: '待ってる間に、就活仲間を呼んでマッチ率アップ👇',
-    share_text: '就活の本音を、同じ卒年の人と匿名で話せる「しごトーク」\nESや面接の悩み、ここで吐き出そう👇',
+    share_text: '就活の本音を匿名で話せる「しごトーク」\n相手の卒年を選べるから、先輩にも同期にも相談できる👇',
     share_text_wait: '今「しごトーク」で同じ卒年の就活仲間を待ってます！\n今入れば、たぶんマッチします👇',
-    lobby: '全体チャット', lobby_cnt: '{n}人', lobby_title: '{g}・{tp}（{n}人）', lobby_ph: '{g}のみんなにメッセージ',
-    lobby_note: '同じ卒年・同じ話題の部屋にいる全員に届きます。企業や人の悪口、選考内容の漏えいは禁止です。気になる投稿は「⋯」から通報できます。',
-    lobby_empty: 'まだ誰も話していません。最初のひとことをどうぞ👋',
-    lobby_menu: 'この人の投稿を非表示にして通報しますか？（3人から通報されると発言できなくなります）',
-    lobby_rate: '少し間をあけてください。', lobby_muted: '通報が多いため、全体チャットで発言できません。',
     anon: '名無し',
     hist: '履歴', hist_empty: 'まだ誰とも話していません。<br>チャットで話した人がここに並びます。',
     hist_note: '話した人にあとからメッセージを送れます。気に入らない相手はブロックできます。',
@@ -457,8 +448,10 @@ const I18N = {
   },
   en: {
     hero: 'Job hunting, honestly.<br>Talk with your <mark>peers</mark>.',
-    lead: 'Anonymous chat rooms for Japanese job hunters, grouped by graduation year. ES, interviews, offers — no sign-up, free.',
-    q_grad: 'Graduation year', q_school: 'School type',
+    lead: 'Anonymous 1-on-1 chat for Japanese job hunters. Pick who you want to talk to by graduation year. No sign-up, free.',
+    q_grad: 'Your graduation year', q_school: 'Your school type',
+    q_target: 'Who do you want to talk to?', f_tgrad: 'Their graduation year', f_tschool: 'Their school type', any_rand: 'Random', any_school: 'Any',
+    hint_target: 'The narrower you go, the longer matching may take.',
     grad_27: 'Class of 2027', grad_28: 'Class of 2028', grad_29: 'Class of 2029', grad_30: 'Class of 2030', grad_ki: 'Graduated / career change',
     sc_univ: 'University', sc_grad: 'Grad school', sc_junior: 'Junior college', sc_voc: 'Vocational', sc_kosen: 'Kosen',
     f_bunri: 'Field', b_bun: 'Humanities', b_ri: 'STEM', b_other: 'Other',
@@ -466,10 +459,8 @@ const I18N = {
     ind_it: 'IT / Telecom', ind_maker: 'Manufacturing', ind_shosha: 'Trading', ind_finance: 'Finance', ind_consul: 'Consulting',
     ind_media: 'Ads / Media', ind_retail: 'Retail / Service', ind_infra: 'Infrastructure', ind_medical: 'Healthcare',
     ind_public: 'Public sector', ind_other: 'Other', ind_undecided: 'Undecided',
-    need_grad: 'Choose your graduation year', go_lobby: 'Enter the {g} room', go_match: 'Talk 1-on-1 with someone from {g}',
-    go_lobby0: 'Choose a year to enter a room', go_match0: 'Talk 1-on-1',
-    topic_chat: 'Chat', topic_es: 'ES / Interviews', topic_industry: 'Industries', topic_offer: 'Offers / Plans', topic_worry: 'Worries',
-    wait_g: 'Looking for someone from {g}…', wait_sub: 'You\'ll be matched with a job hunter from the same year.',
+    need_grad: 'Choose your graduation year', go_match: 'Talk with {w}', go_match0: 'Start chatting', who_any: 'a random person',
+    wait_g: 'Looking for {w}…', wait_sub: 'You\'ll be matched with a job hunter who fits.',
     q_size: 'How many people?', q_country: 'Where are they from?',
     q_mode: 'Mode', mode_normal: 'Normal', mode_forced: 'Locked match',
     mode_desc_normal: 'Leave or skip to the next match any time.',
@@ -506,13 +497,8 @@ const I18N = {
     again: 'Find new people', lost: 'Connection lost', reconnect: 'Back to start', you: 'you',
     share_x: '𝕏 Share', share_line: 'LINE', share_copy: '🔗 Copy', copied: 'Link copied',
     share_wait: 'While you wait, invite friends to get matched faster 👇',
-    share_text: 'ShigoTalk: anonymous job-hunting chat rooms by graduation year 👇',
+    share_text: 'ShigoTalk: anonymous 1-on-1 job-hunting chat — choose who to talk to by graduation year 👇',
     share_text_wait: 'I\'m waiting for a fellow job hunter on ShigoTalk right now.\nJoin and you\'ll probably match with me 👇',
-    lobby: 'Rooms', lobby_cnt: '{n}', lobby_title: '{g} · {tp} ({n})', lobby_ph: 'Message everyone in {g}',
-    lobby_note: 'Everyone in this year and topic can see your posts. No bad-mouthing companies or people, and no leaking selection details. Use "⋯" to report.',
-    lobby_empty: 'No one has said anything yet. Say hi 👋',
-    lobby_menu: 'Hide and report this person\'s posts? (After 3 reports they can no longer post here.)',
-    lobby_rate: 'Please slow down a little.', lobby_muted: 'You can\'t post in Global chat because of reports.',
     anon: 'Anonymous',
     hist: 'History', hist_empty: 'No one yet.<br>People you chat with will show up here.',
     hist_note: 'You can message people you\'ve talked to later. Block anyone you don\'t want to hear from.',
@@ -563,10 +549,29 @@ const GRAD_KEYS = { '27': 'grad_27', '28': 'grad_28', '29': 'grad_29', '30': 'gr
 const SCHOOL_KEYS = { univ: 'sc_univ', grad: 'sc_grad', junior: 'sc_junior', voc: 'sc_voc', kosen: 'sc_kosen' };
 const BUNRI_KEYS = { bun: 'b_bun', ri: 'b_ri', other: 'b_other' };
 const IND_KEYS = { it: 'ind_it', maker: 'ind_maker', shosha: 'ind_shosha', finance: 'ind_finance', consul: 'ind_consul', media: 'ind_media', retail: 'ind_retail', infra: 'ind_infra', medical: 'ind_medical', public: 'ind_public', other: 'ind_other', undecided: 'ind_undecided' };
-const TOPIC_KEYS = { chat: 'topic_chat', es: 'topic_es', industry: 'topic_industry', offer: 'topic_offer', worry: 'topic_worry' };
 let prof = Object.assign({ name: '', grad: '', school: 'univ', bunri: '', ind: '' }, LS.get('sg-prof', {}));
 if (!SCHOOL_KEYS[prof.school]) prof.school = 'univ';
 const saveProf = () => { LS.set('sg-prof', prof); updateGo(); };
+// 話したい相手（空 = ランダム／こだわらない）
+let target = Object.assign({ grad: '', school: '' }, LS.get('sg-target', {}));
+const saveTarget = () => { LS.set('sg-target', target); updateGo(); };
+function buildTargetChips(box, keys, field, anyKey){
+  box.innerHTML = '';
+  for (const [v, k] of [['', anyKey], ...Object.entries(keys)]) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k);
+    b.classList.toggle('sel', (target[field] || '') === v);
+    b.onclick = () => { target[field] = v; saveTarget(); buildTargetChips(box, keys, field, anyKey); };
+    box.appendChild(b);
+  }
+}
+// 「28卒・大学院の人」「ランダムな相手」など
+function targetLabel(){
+  const parts = [];
+  if (GRAD_KEYS[target.grad]) parts.push(t(GRAD_KEYS[target.grad]));
+  if (SCHOOL_KEYS[target.school]) parts.push(t(SCHOOL_KEYS[target.school]));
+  if (!parts.length) return t('who_any');
+  return lang === 'ja' ? parts.join('・') + 'の人' : 'someone (' + parts.join(', ') + ')';
+}
 function buildChips(box, keys, field, withNone){
   box.innerHTML = '';
   const opts = [...(withNone ? [['', 'none']] : []), ...Object.entries(keys)];
@@ -583,6 +588,8 @@ function renderProf(){
   buildChips($('#pGrad'), GRAD_KEYS, 'grad', false);
   buildChips($('#pSchool'), SCHOOL_KEYS, 'school', false);
   buildChips($('#pBunri'), BUNRI_KEYS, 'bunri', true);
+  buildTargetChips($('#tGrad'), GRAD_KEYS, 'grad', 'any_rand');
+  buildTargetChips($('#tSchool'), SCHOOL_KEYS, 'school', 'any_school');
   const sel = $('#pInd'); sel.innerHTML = '';
   for (const [v, k] of [['', 'ind_none'], ...Object.entries(IND_KEYS)]) { const o = document.createElement('option'); o.value = v; o.textContent = t(k); sel.appendChild(o); }
   sel.value = prof.ind || '';
@@ -605,12 +612,9 @@ function metaOf(x){
 // ボタンの文言と押せるかどうか
 function updateGo(){
   const ok = $('#agree').checked && !!GRAD_KEYS[prof.grad];
-  $('#lobbyBtn').disabled = !ok; $('#start').disabled = !ok;
+  $('#start').disabled = !ok;
   $('#needGrad').hidden = !$('#agree').checked || !!GRAD_KEYS[prof.grad];
-  const g = gradLabel(prof.grad);
-  $('#lobbyBtnText').textContent = g ? t('go_lobby', { g }) : t('go_lobby0');
-  $('#startText').textContent = g ? t('go_match', { g }) : t('go_match0');
-  if (typeof renderLobbyCount === 'function') renderLobbyCount();
+  $('#startText').textContent = GRAD_KEYS[prof.grad] ? t('go_match', { w: targetLabel() }) : t('go_match0');
 }
 
 let ws = null, authed = false, queue = [], retry = null;
@@ -627,7 +631,7 @@ function applyLang(){
   if (!$('#modal').hidden) renderDoc();
   $('#thText').placeholder = t('dm_ph');
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  renderOnline(); renderBadge(); renderProf(); updateGo(); renderShare(); renderTabs(); renderLobbyCount(); if (forcedRoom) renderLock();
+  renderOnline(); renderBadge(); renderProf(); updateGo(); renderShare(); if (forcedRoom) renderLock();
   if ($('#s-chat').classList.contains('on')) renderCrew();
   $('#text').placeholder = $('#text').disabled ? t('ph_end') : t('ph');
   if ($('#s-hist').classList.contains('on')) renderHist();
@@ -678,23 +682,18 @@ const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 
 function join(){
   if (!GRAD_KEYS[prof.grad]) return;
-  $('#waitText').textContent = t('wait_g', { g: gradLabel(prof.grad) });
+  $('#waitText').textContent = t('wait_g', { w: targetLabel() });
   $('#waitSub').textContent = t('wait_sub') + '\n' + t('wait_hint');
   show('s-wait');
-  ready(() => send({ t: 'join', size, want, prof, mode }));
+  ready(() => send({ t: 'join', size, want, prof, mode, tg: target.grad, ts: target.school }));
 }
 $('#start').onclick = join;
 $('#cancel').onclick = () => { send({ t: 'cancel' }); show('s-home'); };
 
 function handle(m){
   if (m.t === 'hello') myCountry = m.country;
-  else if (m.t === 'authed') { authed = true; queue.splice(0).forEach(f => f()); if ($('#s-lobby').classList.contains('on')) send({ t: 'lobby_join', prof, topic }); }
+  else if (m.t === 'authed') { authed = true; queue.splice(0).forEach(f => f()); }
   else if (m.t === 'online') { lastOnline = m.n; renderOnline(); }
-  else if (m.t === 'lobby_count') { lobbyGrads = m.grads || {}; lobbyRooms = m.rooms || {}; renderLobbyCount(); }
-  else if (m.t === 'lobby_hist') { if (m.room !== curRoom()) return; $('#lobbyLog').innerHTML = ''; if (!m.items.length) sys($('#lobbyLog'), t('lobby_empty')); m.items.forEach(addLobby); }
-  else if (m.t === 'lobby_msg') { if (m.room === curRoom()) addLobby(m); }
-  else if (m.t === 'lobby_purge') { document.querySelectorAll(`.lmsg[data-pub="${m.pub}"]`).forEach(e => e.remove()); }
-  else if (m.t === 'lobby_fail') sys($('#lobbyLog'), t(m.reason === 'muted' ? 'lobby_muted' : 'lobby_rate'), true);
   else if (m.t === 'error') {
     if (m.code === 'auth') alert(t('auth_err'));
     else { alert(t('region')); show('s-home'); }
@@ -1021,68 +1020,6 @@ $('#thBlock').onclick = () => {
 };
 $('#histBtn').onclick = () => { renderHist(); show('s-hist'); };
 
-/* ---------- 全体チャット ---------- */
-let lobbyGrads = {}, lobbyRooms = {};
-let topic = TOPIC_KEYS[LS.get('sg-topic', 'chat')] ? LS.get('sg-topic', 'chat') : 'chat';
-let hiddenPubs = new Set(LS.get('mt-lobby-hidden', []));
-const curRoom = () => `${prof.grad}:${topic}`;
-function renderLobbyCount(){
-  $('#lobbyCnt').textContent = t('lobby_cnt', { n: lobbyGrads[prof.grad] || 0 });
-  $('#lobbyCnt').hidden = !GRAD_KEYS[prof.grad];
-  $('#lobbyTitle').textContent = t('lobby_title', { g: gradLabel(prof.grad), tp: t(TOPIC_KEYS[topic]), n: lobbyRooms[curRoom()] || 0 });
-  document.querySelectorAll('#topicTabs button').forEach(b => { const sm = b.querySelector('small'); if (sm) sm.textContent = lobbyRooms[`${prof.grad}:${b.dataset.tp}`] || ''; });
-}
-function renderTabs(){
-  const box = $('#topicTabs'); box.innerHTML = '';
-  for (const [k, key] of Object.entries(TOPIC_KEYS)) {
-    const b = document.createElement('button'); b.dataset.tp = k; b.classList.toggle('sel', k === topic);
-    b.textContent = t(key); const sm = document.createElement('small'); b.appendChild(sm);
-    b.onclick = () => { if (k === topic) return; topic = k; LS.set('sg-topic', k); renderTabs(); $('#lobbyLog').innerHTML = ''; ready(() => send({ t: 'lobby_join', prof, topic })); };
-    box.appendChild(b);
-  }
-  $('#lobbyText').placeholder = t('lobby_ph', { g: gradLabel(prof.grad) });
-  renderLobbyCount();
-}
-function addLobby(m){
-  if (hiddenPubs.has(m.pub)) return;
-  const log = $('#lobbyLog');
-  const empty = log.querySelector('.sys'); if (empty && empty.textContent === t('lobby_empty')) empty.remove();
-  const mine = m.pub === ident.pub;
-  const w = document.createElement('div'); w.className = 'lmsg' + (mine ? ' mine' : ''); w.dataset.pub = m.pub;
-  const who = document.createElement('div'); who.className = 'who';
-  const meta = metaOf(m);
-  who.textContent = `${m.name || t('anon') + '#' + m.pub.slice(0, 4)}${meta ? ' · ' + meta : ''}`;
-  const tm = document.createElement('span'); tm.className = 't'; tm.textContent = tfmt(m.ts); who.appendChild(tm);
-  if (!mine) {
-    const mo = document.createElement('button'); mo.className = 'more'; mo.textContent = '⋯'; mo.title = 'report';
-    mo.onclick = () => {
-      if (!confirm(t('lobby_menu'))) return;
-      hiddenPubs.add(m.pub); LS.set('mt-lobby-hidden', [...hiddenPubs].slice(-200));
-      send({ t: 'lobby_report', pub: m.pub });
-      document.querySelectorAll(`.lmsg[data-pub="${m.pub}"]`).forEach(e => e.remove());
-    };
-    who.appendChild(mo);
-  }
-  const b = document.createElement('div'); b.className = 'bubble'; b.textContent = m.text;
-  w.appendChild(who); w.appendChild(b); log.appendChild(w);
-  while (log.children.length > 150) log.removeChild(log.firstChild);
-  endScroll(log);
-}
-function openLobby(){
-  if (!$('#agree').checked) { $('#agree').closest('label').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#agree').closest('label').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 }); return; }
-  if (!GRAD_KEYS[prof.grad]) return;
-  $('#lobbyLog').innerHTML = ''; renderTabs(); show('s-lobby');
-  ready(() => send({ t: 'lobby_join', prof, topic }));
-}
-function closeLobby(){ send({ t: 'lobby_leave' }); show('s-home'); }
-function sendLobby(){
-  const v = $('#lobbyText').value.trim(); if (!v) return;
-  ready(() => send({ t: 'lobby_msg', text: v })); $('#lobbyText').value = '';
-}
-$('#lobbyBtn').onclick = openLobby;
-$('#lobbyBack').onclick = closeLobby;
-$('#lobbySend').onclick = sendLobby;
-$('#lobbyText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendLobby(); } });
 $('#histBack').onclick = () => show('s-home');
 $('#thBack').onclick = () => { curThread = null; renderHist(); show('s-hist'); };
 
@@ -1095,7 +1032,7 @@ const DOCS = {
     terms: () => `
 <p class="date">制定日：${LEGAL_DATE}</p>
 <h4>第1条（本サービス）</h4>
-<p>しごトーク（以下「本サービス」）は、運営者（${OPERATOR}）が提供する、就職活動中の方向けの匿名チャットです。卒年ごとの部屋で話したり、同じ卒年の利用者と1対1でつながったりできます。また、過去に話した相手へメッセージを送ることができます。</p>
+<p>しごトーク（以下「本サービス」）は、運営者（${OPERATOR}）が提供する、就職活動中の方向けの匿名チャットです。話したい相手の卒年や区分を選んで、他の利用者と1対1でつながることができます。また、過去に話した相手へメッセージを送ることができます。</p>
 <h4>第2条（利用条件）</h4>
 <ul><li>18歳以上の方のみ利用できます。</li><li>本規約とプライバシーポリシーに同意したうえで利用してください。</li></ul>
 <h4>第3条（禁止事項）</h4>
@@ -1133,8 +1070,7 @@ const DOCS = {
 <ul>
 <li><b>チャットのメッセージ</b>：会話中の相手に中継するだけで、サーバーには保存しません。</li>
 <li><b>写真・ボイスメッセージ</b>：チャット中の相手に中継するだけで、サーバーには保存しません。写真は送信前に縮小され、位置情報などの撮影データは取り除かれます。</li>
-<li><b>部屋（全体チャット）</b>：投稿は同じ部屋にいる全員に表示されます。新しく入った人のために部屋ごとに直近30件だけをサーバーのメモリに一時的に置きますが、ディスクには保存せず、サーバーの再起動で消えます。</li>
-<li><b>プロフィール</b>：卒年・区分は部屋分けとマッチングに、ニックネーム・文理・志望業界（任意）は相手への表示に使い、サーバーには保存しません。お使いのブラウザに保存されます。</li>
+<li><b>プロフィール</b>：卒年・区分と相手の希望条件はマッチングに、ニックネーム・文理・志望業界（任意）は相手への表示に使い、サーバーには保存しません。お使いのブラウザに保存されます。</li>
 <li><b>国情報</b>：アクセス元のIPアドレスから判定した国コードです。マッチングのために一時的に使い、保存しません。</li>
 <li><b>匿名ID</b>：お使いのブラウザで自動的に作られる、他の利用者から見える「公開ID」と、本人確認用の「秘密キー」です。サーバーには公開IDと秘密キーのハッシュ値（元の値に戻せない形）を保存します。氏名やメールアドレスなど、個人を特定する情報は含みません。</li>
 <li><b>会話した相手の記録</b>：同じ部屋で話した利用者同士の公開IDの組を、サーバーに保存します（履歴からメッセージを送れるか確認するため）。</li>
@@ -1161,7 +1097,7 @@ const DOCS = {
     terms: () => `
 <p class="date">Effective: ${LEGAL_DATE}</p>
 <h4>1. The service</h4>
-<p>ShigoTalk (the "Service") is an anonymous chat for job hunters provided by ${OPERATOR} (the "Operator"). You can talk in rooms grouped by graduation year, get matched 1-on-1 with someone from the same year, and later message people you have talked with.</p>
+<p>ShigoTalk (the "Service") is an anonymous chat for job hunters provided by ${OPERATOR} (the "Operator"). You can choose the graduation year and school type of who you want to talk to, get matched 1-on-1, and later message people you have talked with.</p>
 <h4>2. Eligibility</h4>
 <ul><li>You must be 18 or older.</li><li>You must agree to these Terms and the Privacy Policy.</li></ul>
 <h4>3. Prohibited conduct</h4>
@@ -1199,8 +1135,7 @@ const DOCS = {
 <ul>
 <li><b>Chat messages</b>: only relayed to the people in your conversation, never stored on the server.</li>
 <li><b>Photos and voice messages</b>: only relayed to the people in your chat and never stored on the server. Photos are resized before sending, which removes location and other camera metadata.</li>
-<li><b>Global chat</b>: posts are shown to everyone in the chat. Only the latest 30 posts are kept temporarily in server memory so newcomers can catch up; they are never written to disk and disappear when the server restarts.</li>
-<li><b>Profile</b>: your graduation year and school type are used to place you in rooms and matches; your nickname, field and target industry (optional) are shown to others. None of this is stored on the server; it is saved in your browser.</li>
+<li><b>Profile</b>: your graduation year, school type and partner preferences are used for matching; your nickname, field and target industry (optional) are shown to others. None of this is stored on the server; it is saved in your browser.</li>
 <li><b>Country</b>: a country code derived from your IP address, used temporarily for matching and not stored.</li>
 <li><b>Anonymous ID</b>: created automatically in your browser. It consists of a public ID (visible to other users) and a secret key (used to prove it's you). The server stores the public ID and a one-way hash of the secret key. It contains no personally identifying information such as name or email.</li>
 <li><b>Record of who you talked to</b>: the server stores pairs of public IDs for users who shared a room, so it can check whether a message from History is allowed.</li>
