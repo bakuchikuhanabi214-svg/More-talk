@@ -3,22 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>More talk</title>
-<meta name="description" content="人数（2〜5人）と相手の国を選んで、ワンタップでランダムにつながる匿名テキストチャット。登録なし。 / Anonymous group text chat — pick the group size and country.">
+<title>しごトーク｜卒年別の匿名就活チャット</title>
+<meta name="description" content="27卒・28卒・29卒…卒年ごとの部屋で、就活の本音を匿名で話せるチャット。ESや面接の悩み、内定の話まで。登録なし・無料。">
 <meta name="theme-color" content="#f4efe6">
 <link rel="canonical" href="https://talk.emojiclash.com/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="More talk">
+<meta property="og:site_name" content="しごトーク">
 <meta property="og:url" content="https://talk.emojiclash.com/">
-<meta property="og:title" content="More talk — もっと、誰かと話そう。">
-<meta property="og:description" content="人数と国を選べる匿名ランダムチャット。登録なし・テキストだけ。">
-<meta property="og:image" content="https://talk.emojiclash.com/og.png">
+<meta property="og:title" content="しごトーク — 就活の本音、同期と話そう。">
+<meta property="og:description" content="卒年ごとの部屋で、就活の悩みを匿名で話せるチャット。登録なし・無料。">
+<meta property="og:image" content="https://talk.emojiclash.com/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="More talk — もっと、誰かと話そう。">
-<meta name="twitter:description" content="人数と国を選べる匿名ランダムチャット。登録なし・テキストだけ。">
-<meta name="twitter:image" content="https://talk.emojiclash.com/og.png">
+<meta name="twitter:title" content="しごトーク — 就活の本音、同期と話そう。">
+<meta name="twitter:description" content="卒年ごとの部屋で、就活の悩みを匿名で話せるチャット。登録なし・無料。">
+<meta name="twitter:image" content="https://talk.emojiclash.com/og.png?v=2">
 <style>
 :root{
   --bg:#f4efe6; --ink:#17151f; --paper:#fff; --indigo:#5b4bff; --sun:#ffd84d;
@@ -97,6 +97,17 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
   background:var(--indigo);color:#fff;box-shadow:var(--sh);letter-spacing:.02em}
 .go:active{transform:translate(4px,4px);box-shadow:none}
 .go:disabled{background:#c9c5d6;color:#fff;box-shadow:none;transform:none;cursor:not-allowed}
+.go.sub{background:var(--paper);color:var(--ink);margin-top:12px;font-size:16px;padding:15px}
+.go.sub:disabled{background:#eceaf1;color:#a8a4b5}
+.go .cnt{font-size:12.5px;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:2px}
+.chips.big button{font-size:16px;padding:10px 16px}
+.need{font-size:12.5px;color:#e8264f;font-weight:800;text-align:center;margin:-6px 0 12px}
+.need[hidden]{display:none}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;border-bottom:var(--bd);background:var(--bg);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:var(--bd);background:var(--paper);border-radius:99px;padding:7px 13px;font-size:13.5px;font-weight:900;cursor:pointer;color:var(--ink);white-space:nowrap}
+.tabs button.sel{background:var(--indigo);color:#fff;box-shadow:2px 2px 0 var(--ink)}
+.tabs button small{font-weight:800;opacity:.75;margin-left:4px}
 .lobby-btn{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--sky);border:var(--bd);border-radius:16px;padding:14px 16px;font-size:15px;font-weight:900;cursor:pointer;box-shadow:var(--sh);margin-bottom:14px;color:var(--ink)}
 .lobby-btn:active{transform:translate(4px,4px);box-shadow:none}
 .lobby-btn .cnt{font-size:12.5px;background:var(--paper);border:2px solid var(--ink);border-radius:99px;padding:3px 10px}
@@ -134,7 +145,9 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 .chead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--paper);border-bottom:var(--bd)}
 .htitle{font-weight:900;font-size:17px;flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .back{width:42px;height:38px;background:var(--sun);border:var(--bd);border-radius:12px;font-size:18px;font-weight:900;cursor:pointer}
-.crew{display:flex;flex-wrap:wrap;gap:6px}
+.crew{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
+.cbtns{flex:none}
+.av span{flex:none}
 .av{display:flex;align-items:center;gap:5px;border:2px solid var(--ink);border-radius:99px;padding:3px 10px 3px 4px;font-size:13px;font-weight:900}
 .av span{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:12px}
 .av.me{box-shadow:2px 2px 0 var(--ink)}
@@ -240,7 +253,7 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 <!-- HOME -->
 <section id="s-home" class="screen on">
   <div class="top">
-    <div class="logo"><div class="mark">m</div>More talk</div>
+    <div class="logo"><div class="mark">し</div>しごトーク</div>
     <div class="tools">
       <div class="lang"><button data-l="ja">日本語</button><button data-l="en">EN</button></div>
       <div class="pill off" id="pill1"><b></b><span>--</span></div>
@@ -251,62 +264,41 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
     <p class="lead" data-i="lead"></p>
 
     <div class="card">
-      <h3><span class="num">1</span><span data-i="q_size"></span></h3>
-      <div class="stepper">
-        <button class="step-btn" id="minus" aria-label="-">−</button>
-        <div class="big">
-          <div class="n" id="n">3</div>
-          <div class="unit" id="unit"></div>
-          <div class="faces" id="faces"></div>
-        </div>
-        <button class="step-btn" id="plus" aria-label="+">+</button>
-      </div>
+      <h3><span class="num">1</span><span data-i="q_grad"></span></h3>
+      <div class="chips big" id="pGrad"></div>
     </div>
 
     <div class="card">
-      <h3><span class="num">2</span><span data-i="q_country"></span></h3>
-      <div class="opts">
-        <button class="opt sel" data-w="ANY"><span class="ic">🌍</span><span data-i="any"></span></button>
-        <button class="opt" data-w="SAME"><span class="ic">🏠</span><span data-i="same"></span></button>
-      </div>
-      <select id="pick"></select>
-      <p class="hint" data-i="hint_country"></p>
+      <h3><span class="num">2</span><span data-i="q_school"></span></h3>
+      <div class="chips" id="pSchool"></div>
     </div>
 
     <div class="card">
-      <h3><span class="num">3</span><span data-i="q_mode"></span></h3>
-      <div class="opts" id="modeOpts">
-        <button class="opt sel" data-m="normal"><span class="ic">💬</span><span data-i="mode_normal"></span></button>
-        <button class="opt" data-m="forced"><span class="ic">🔒</span><span data-i="mode_forced"></span></button>
-      </div>
-      <p class="mode-desc" id="modeDesc"></p>
-    </div>
-
-    <div class="card">
-      <h3><span class="num">4</span><span data-i="q_prof"></span></h3>
+      <h3><span class="num">3</span><span data-i="q_prof"></span></h3>
       <div class="field">
         <label for="pName" data-i="f_name"></label>
         <input id="pName" maxlength="12" autocomplete="off">
       </div>
       <div class="field">
-        <label data-i="f_age"></label>
-        <div class="chips" id="pAge"></div>
+        <label data-i="f_bunri"></label>
+        <div class="chips" id="pBunri"></div>
       </div>
       <div class="field">
-        <label data-i="f_gender"></label>
-        <div class="chips" id="pGender"></div>
+        <label for="pInd" data-i="f_ind"></label>
+        <select id="pInd"></select>
       </div>
       <p class="hint" data-i="hint_prof"></p>
     </div>
-
-    <button class="lobby-btn" id="lobbyBtn"><span>🌐 <span data-i="lobby"></span></span><span class="cnt" id="lobbyCnt">0</span></button>
-    <button class="hist-btn" id="histBtn"><span>🕘 <span data-i="hist"></span></span><span class="bd" id="bd" hidden>0</span></button>
 
     <label class="agree">
       <input type="checkbox" id="agree">
       <span id="agreeText"></span>
     </label>
-    <button class="go" id="start" disabled data-i="start"></button>
+    <p class="need" id="needGrad" data-i="need_grad" hidden></p>
+    <button class="go" id="lobbyBtn" disabled>🏠 <span id="lobbyBtnText"></span><span class="cnt" id="lobbyCnt">0</span></button>
+    <button class="go sub" id="start" disabled>💬 <span id="startText"></span></button>
+    <div style="height:16px"></div>
+    <button class="hist-btn" id="histBtn"><span>🕘 <span data-i="hist"></span></span><span class="bd" id="bd" hidden>0</span></button>
     <div class="share" data-share="home"></div>
     <p class="foot" id="foot"></p>
     <p class="foot"><a href="#" data-doc="terms" id="lkT"></a> · <a href="#" data-doc="privacy" id="lkP"></a></p>
@@ -316,7 +308,7 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 <!-- WAITING -->
 <section id="s-wait" class="screen">
   <div class="top">
-    <div class="logo"><div class="mark">m</div>More talk</div>
+    <div class="logo"><div class="mark">し</div>しごトーク</div>
     <div class="pill" id="pill2"><b></b><span>--</span></div>
   </div>
   <div class="center">
@@ -358,6 +350,7 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
     <div class="htitle" id="lobbyTitle"></div>
     <span style="width:42px"></span>
   </div>
+  <div class="tabs" id="topicTabs"></div>
   <div class="lnote" data-i="lobby_note"></div>
   <div class="log" id="lobbyLog"></div>
   <div class="bar">
@@ -393,8 +386,20 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
 <script>
 const I18N = {
   ja: {
-    hero: 'もっと、<mark>誰か</mark>と<br>話そう。',
-    lead: '人数と相手の国を選んで、ワンタップでランダムにマッチ。登録なし・テキストだけの匿名チャットです。',
+    hero: '就活の本音、<br><mark>同期</mark>と話そう。',
+    lead: '卒年ごとの部屋で、就活の悩みを匿名で話せるチャット。ESや面接の不安、内定の話まで。登録なし・無料です。',
+    q_grad: '何卒？', q_school: '区分',
+    grad_27: '27卒', grad_28: '28卒', grad_29: '29卒', grad_30: '30卒', grad_ki: '既卒・第二新卒',
+    sc_univ: '大学', sc_grad: '大学院', sc_junior: '短大', sc_voc: '専門', sc_kosen: '高専',
+    f_bunri: '文系・理系', b_bun: '文系', b_ri: '理系', b_other: 'その他',
+    f_ind: '志望業界', ind_none: '選ばない',
+    ind_it: 'IT・通信', ind_maker: 'メーカー', ind_shosha: '商社', ind_finance: '金融', ind_consul: 'コンサル',
+    ind_media: '広告・マスコミ', ind_retail: '小売・サービス', ind_infra: 'インフラ', ind_medical: '医療・福祉',
+    ind_public: '公務員', ind_other: 'その他', ind_undecided: 'まだ決めてない',
+    need_grad: '卒年を選んでください', go_lobby: '{g}の部屋に入る', go_match: '{g}の誰かと1対1で話す',
+    go_lobby0: '卒年を選んで部屋に入る', go_match0: '1対1で話す',
+    topic_chat: '雑談', topic_es: 'ES・面接', topic_industry: '業界・企業研究', topic_offer: '内定・進路', topic_worry: '悩み相談',
+    wait_g: '{g}の人をさがし中…', wait_sub: '同じ卒年の就活生とつなぎます。',
     q_size: '何人で話す？', q_country: 'どこの国の人と？',
     q_mode: 'モード', mode_normal: '通常', mode_forced: '強制マッチ',
     mode_desc_normal: 'いつでも退出・次の相手へ進めます。',
@@ -408,17 +413,17 @@ const I18N = {
     rec_cancel: 'やめる', rec_send: '送信', rec_now: '● 録音中 {s}秒 / 60秒',
     mic_ng: 'マイクを使えませんでした。ブラウザの設定でマイクを許可してください。',
     media_big: 'ファイルが大きすぎます。', media_rate: '少し間をあけてください。', media_bad: '送信できませんでした。',
-    q_prof: 'あなたのプロフィール（任意）', f_name: 'ニックネーム（12文字まで）', name_ph: '未入力なら A・B などで表示',
+    q_prof: 'プロフィール（任意）', f_name: 'ニックネーム（12文字まで）', name_ph: '未入力なら「名無し」で表示',
     f_age: '年代', f_gender: '性別', none: '非公開',
     age_18: '18〜19歳', age_20: '20代', age_30: '30代', age_40: '40代', age_50: '50代以上',
     g_m: '男性', g_f: '女性', g_x: 'その他',
-    hint_prof: '選んだ内容は相手に表示されます。本名や連絡先は入れないでください。',
+    hint_prof: '選んだ内容は相手に表示されます。本名・大学名・連絡先は入れないでください。',
     unit: '人（あなたを含む）', any: 'どこでもOK', same: '自分と同じ国',
     pick_ph: '国を指定する…',
     hint_country: '国を絞るほど、マッチングに時間がかかることがあります。',
     agree: '<a href="#" data-doc="terms">利用規約</a>と<a href="#" data-doc="privacy">プライバシーポリシー</a>に同意します（18歳以上）',
     start: 'チャットをはじめる',
-    foot: 'チャットのメッセージは保存されません。<br>履歴から送ったメッセージは、相手がオフラインの間だけ最大7日間サーバーに一時保管されます。<br>本名・連絡先・住所などは送らないでください。',
+    foot: '1対1のメッセージは保存されません。<br>履歴から送ったメッセージは、相手がオフラインの間だけ最大7日間サーバーに一時保管されます。<br>本名・連絡先・住所などは送らないでください。',
     wait_title: '{n}人でつながる相手をさがし中…',
     wait_any: 'どこの国の人とでもつなぎます。', wait_same: '同じ国の人とつなぎます。', wait_pick: '{c}の人とつなぎます。',
     wait_hint: 'この画面のままお待ちください。',
@@ -430,11 +435,11 @@ const I18N = {
     left: '{who}さんが退出しました（残り{n}人）', ended: '相手がいなくなりました',
     again: '次をさがす', lost: '接続が切れました', reconnect: '最初に戻る', you: 'あなた',
     share_x: '𝕏 シェア', share_line: 'LINE', share_copy: '🔗 コピー', copied: 'リンクをコピーしました',
-    share_wait: '待ってる間に、友達を呼んでマッチ率アップ👇',
-    share_text: '人数も国も選べる匿名チャット「More talk」\n写真やボイスも送れる！今すぐ誰かとマッチしよう👇',
-    share_text_wait: '今「More talk」で話し相手を待ってます！\n今入れば、たぶんマッチします👇',
-    lobby: '全体チャット', lobby_cnt: '{n}人参加中', lobby_title: '🌐 全体チャット（{n}人）', lobby_ph: 'みんなにメッセージ',
-    lobby_note: 'ここにいる全員に届きます。テキストのみ・2秒に1回まで。気になる投稿は「⋯」から非表示・通報できます。',
+    share_wait: '待ってる間に、就活仲間を呼んでマッチ率アップ👇',
+    share_text: '就活の本音を、同じ卒年の人と匿名で話せる「しごトーク」\nESや面接の悩み、ここで吐き出そう👇',
+    share_text_wait: '今「しごトーク」で同じ卒年の就活仲間を待ってます！\n今入れば、たぶんマッチします👇',
+    lobby: '全体チャット', lobby_cnt: '{n}人', lobby_title: '{g}・{tp}（{n}人）', lobby_ph: '{g}のみんなにメッセージ',
+    lobby_note: '同じ卒年・同じ話題の部屋にいる全員に届きます。企業や人の悪口、選考内容の漏えいは禁止です。気になる投稿は「⋯」から通報できます。',
     lobby_empty: 'まだ誰も話していません。最初のひとことをどうぞ👋',
     lobby_menu: 'この人の投稿を非表示にして通報しますか？（3人から通報されると発言できなくなります）',
     lobby_rate: '少し間をあけてください。', lobby_muted: '通報が多いため、全体チャットで発言できません。',
@@ -451,8 +456,20 @@ const I18N = {
     you_are: 'あなた', terms: '利用規約', privacy: 'プライバシーポリシー'
   },
   en: {
-    hero: 'Talk to<br><mark>more</mark> people.',
-    lead: 'Pick the group size and where they\'re from, then tap once to get matched at random. No sign-up, text-only, anonymous.',
+    hero: 'Job hunting, honestly.<br>Talk with your <mark>peers</mark>.',
+    lead: 'Anonymous chat rooms for Japanese job hunters, grouped by graduation year. ES, interviews, offers — no sign-up, free.',
+    q_grad: 'Graduation year', q_school: 'School type',
+    grad_27: 'Class of 2027', grad_28: 'Class of 2028', grad_29: 'Class of 2029', grad_30: 'Class of 2030', grad_ki: 'Graduated / career change',
+    sc_univ: 'University', sc_grad: 'Grad school', sc_junior: 'Junior college', sc_voc: 'Vocational', sc_kosen: 'Kosen',
+    f_bunri: 'Field', b_bun: 'Humanities', b_ri: 'STEM', b_other: 'Other',
+    f_ind: 'Target industry', ind_none: 'Skip',
+    ind_it: 'IT / Telecom', ind_maker: 'Manufacturing', ind_shosha: 'Trading', ind_finance: 'Finance', ind_consul: 'Consulting',
+    ind_media: 'Ads / Media', ind_retail: 'Retail / Service', ind_infra: 'Infrastructure', ind_medical: 'Healthcare',
+    ind_public: 'Public sector', ind_other: 'Other', ind_undecided: 'Undecided',
+    need_grad: 'Choose your graduation year', go_lobby: 'Enter the {g} room', go_match: 'Talk 1-on-1 with someone from {g}',
+    go_lobby0: 'Choose a year to enter a room', go_match0: 'Talk 1-on-1',
+    topic_chat: 'Chat', topic_es: 'ES / Interviews', topic_industry: 'Industries', topic_offer: 'Offers / Plans', topic_worry: 'Worries',
+    wait_g: 'Looking for someone from {g}…', wait_sub: 'You\'ll be matched with a job hunter from the same year.',
     q_size: 'How many people?', q_country: 'Where are they from?',
     q_mode: 'Mode', mode_normal: 'Normal', mode_forced: 'Locked match',
     mode_desc_normal: 'Leave or skip to the next match any time.',
@@ -466,7 +483,7 @@ const I18N = {
     rec_cancel: 'Cancel', rec_send: 'Send', rec_now: '● Recording {s}s / 60s',
     mic_ng: 'Couldn\'t use the microphone. Allow mic access in your browser settings.',
     media_big: 'That file is too large.', media_rate: 'Please slow down a little.', media_bad: 'Couldn\'t send.',
-    q_prof: 'Your profile (optional)', f_name: 'Nickname (up to 12 chars)', name_ph: 'Shown as A, B… if empty',
+    q_prof: 'Profile (optional)', f_name: 'Nickname (up to 12 chars)', name_ph: 'Shown as "Anonymous" if empty',
     f_age: 'Age', f_gender: 'Gender', none: 'Prefer not to say',
     age_18: '18–19', age_20: '20s', age_30: '30s', age_40: '40s', age_50: '50+',
     g_m: 'Male', g_f: 'Female', g_x: 'Other',
@@ -489,10 +506,10 @@ const I18N = {
     again: 'Find new people', lost: 'Connection lost', reconnect: 'Back to start', you: 'you',
     share_x: '𝕏 Share', share_line: 'LINE', share_copy: '🔗 Copy', copied: 'Link copied',
     share_wait: 'While you wait, invite friends to get matched faster 👇',
-    share_text: 'More talk: anonymous chat where you pick the group size and country.\nPhotos and voice messages too 👇',
-    share_text_wait: 'I\'m waiting for someone to talk to on More talk right now.\nJoin and you\'ll probably match with me 👇',
-    lobby: 'Global chat', lobby_cnt: '{n} here', lobby_title: '🌐 Global chat ({n})', lobby_ph: 'Message everyone',
-    lobby_note: 'Everyone here can see your messages. Text only, one message every 2 seconds. Use "⋯" to hide or report a post.',
+    share_text: 'ShigoTalk: anonymous job-hunting chat rooms by graduation year 👇',
+    share_text_wait: 'I\'m waiting for a fellow job hunter on ShigoTalk right now.\nJoin and you\'ll probably match with me 👇',
+    lobby: 'Rooms', lobby_cnt: '{n}', lobby_title: '{g} · {tp} ({n})', lobby_ph: 'Message everyone in {g}',
+    lobby_note: 'Everyone in this year and topic can see your posts. No bad-mouthing companies or people, and no leaking selection details. Use "⋯" to report.',
     lobby_empty: 'No one has said anything yet. Say hi 👋',
     lobby_menu: 'Hide and report this person\'s posts? (After 3 reports they can no longer post here.)',
     lobby_rate: 'Please slow down a little.', lobby_muted: 'You can\'t post in Global chat because of reports.',
@@ -513,7 +530,7 @@ const CODES = ['JP','KR','TW','CN','HK','TH','VN','KH','PH','ID','MY','SG','IN',
 const COLORS = ['#ffd84d','#ff7ab6','#3ddc97','#7cc4ff','#ff9f5a','#c4a7ff'];
 
 const $ = s => document.querySelector(s);
-const flag = c => /^[A-Z]{2}$/.test(c) ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt())) : '🌐';
+const flag = c => '';   // しごトークでは国旗を表示しない
 const LS = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -539,44 +556,65 @@ function saveContacts(){
   LS.set('mt-contacts', contacts);
 }
 const colorOf = pub => parseInt(pub.slice(0, 2), 16) % 6;
-const nameOf = c => `${flag(c.country)} ${c.name || '#' + c.pub.slice(0, 4)}`;
+const nameOf = c => c.name || '#' + c.pub.slice(0, 4);
 
 /* ---------- profile ---------- */
-const AGE_KEYS = { '18-19': 'age_18', '20s': 'age_20', '30s': 'age_30', '40s': 'age_40', '50+': 'age_50' };
-const GENDER_KEYS = { m: 'g_m', f: 'g_f', x: 'g_x' };
-const GENDER_ICON = { m: '♂', f: '♀', x: '⚧' };
-let prof = LS.get('mt-prof', { name: '', age: '', gender: '' });
-const saveProf = () => LS.set('mt-prof', prof);
-function buildChips(box, keys, field){
+const GRAD_KEYS = { '27': 'grad_27', '28': 'grad_28', '29': 'grad_29', '30': 'grad_30', ki: 'grad_ki' };
+const SCHOOL_KEYS = { univ: 'sc_univ', grad: 'sc_grad', junior: 'sc_junior', voc: 'sc_voc', kosen: 'sc_kosen' };
+const BUNRI_KEYS = { bun: 'b_bun', ri: 'b_ri', other: 'b_other' };
+const IND_KEYS = { it: 'ind_it', maker: 'ind_maker', shosha: 'ind_shosha', finance: 'ind_finance', consul: 'ind_consul', media: 'ind_media', retail: 'ind_retail', infra: 'ind_infra', medical: 'ind_medical', public: 'ind_public', other: 'ind_other', undecided: 'ind_undecided' };
+const TOPIC_KEYS = { chat: 'topic_chat', es: 'topic_es', industry: 'topic_industry', offer: 'topic_offer', worry: 'topic_worry' };
+let prof = Object.assign({ name: '', grad: '', school: 'univ', bunri: '', ind: '' }, LS.get('sg-prof', {}));
+if (!SCHOOL_KEYS[prof.school]) prof.school = 'univ';
+const saveProf = () => { LS.set('sg-prof', prof); updateGo(); };
+function buildChips(box, keys, field, withNone){
   box.innerHTML = '';
-  const opts = [['', 'none'], ...Object.entries(keys)];
+  const opts = [...(withNone ? [['', 'none']] : []), ...Object.entries(keys)];
   for (const [v, k] of opts) {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k);
     b.classList.toggle('sel', (prof[field] || '') === v);
-    b.onclick = () => { prof[field] = v; saveProf(); buildChips(box, keys, field); };
+    b.onclick = () => { prof[field] = v; saveProf(); buildChips(box, keys, field, withNone); };
     box.appendChild(b);
   }
 }
 function renderProf(){
   $('#pName').placeholder = t('name_ph');
   if (document.activeElement !== $('#pName')) $('#pName').value = prof.name || '';
-  buildChips($('#pAge'), AGE_KEYS, 'age');
-  buildChips($('#pGender'), GENDER_KEYS, 'gender');
+  buildChips($('#pGrad'), GRAD_KEYS, 'grad', false);
+  buildChips($('#pSchool'), SCHOOL_KEYS, 'school', false);
+  buildChips($('#pBunri'), BUNRI_KEYS, 'bunri', true);
+  const sel = $('#pInd'); sel.innerHTML = '';
+  for (const [v, k] of [['', 'ind_none'], ...Object.entries(IND_KEYS)]) { const o = document.createElement('option'); o.value = v; o.textContent = t(k); sel.appendChild(o); }
+  sel.value = prof.ind || '';
 }
 $('#pName').addEventListener('input', e => { prof.name = e.target.value.slice(0, 12); saveProf(); });
-// 表示名：ニックネームがなければ A・B などのラベル
-const dispName = x => (x && x.name) ? x.name : (x ? x.label : '?');
-// 年代・性別の短い表示（例：「20代・♀」）
+$('#pInd').addEventListener('change', e => { prof.ind = e.target.value; saveProf(); });
+const gradLabel = g => GRAD_KEYS[g] ? t(GRAD_KEYS[g]) : '';
+// 表示名：ニックネームがなければ「名無し」
+const dispName = x => (x && x.name) ? x.name : t('anon');
+// 卒年・区分・文理・業界の短い表示（例：「28卒・大学・文系・IT・通信」）
 function metaOf(x){
   if (!x) return '';
   const parts = [];
-  if (x.age && AGE_KEYS[x.age]) parts.push(t(AGE_KEYS[x.age]));
-  if (x.gender && GENDER_ICON[x.gender]) parts.push(GENDER_ICON[x.gender]);
+  if (GRAD_KEYS[x.grad]) parts.push(t(GRAD_KEYS[x.grad]));
+  if (SCHOOL_KEYS[x.school]) parts.push(t(SCHOOL_KEYS[x.school]));
+  if (BUNRI_KEYS[x.bunri]) parts.push(t(BUNRI_KEYS[x.bunri]));
+  if (IND_KEYS[x.ind]) parts.push(t(IND_KEYS[x.ind]));
   return parts.join('・');
+}
+// ボタンの文言と押せるかどうか
+function updateGo(){
+  const ok = $('#agree').checked && !!GRAD_KEYS[prof.grad];
+  $('#lobbyBtn').disabled = !ok; $('#start').disabled = !ok;
+  $('#needGrad').hidden = !$('#agree').checked || !!GRAD_KEYS[prof.grad];
+  const g = gradLabel(prof.grad);
+  $('#lobbyBtnText').textContent = g ? t('go_lobby', { g }) : t('go_lobby0');
+  $('#startText').textContent = g ? t('go_match', { g }) : t('go_match0');
+  if (typeof renderLobbyCount === 'function') renderLobbyCount();
 }
 
 let ws = null, authed = false, queue = [], retry = null;
-let size = 3, want = 'ANY', myCountry = 'XX', me = -1, members = [], lastOnline = null, curThread = null;
+const size = 2, want = 'ANY'; let myCountry = 'XX', me = -1, members = [], lastOnline = null, curThread = null;
 
 /* ---------- i18n ---------- */
 function applyLang(){
@@ -585,12 +623,11 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = t(el.dataset.i); });
   $('#agreeText').innerHTML = t('agree');
   $('#foot').innerHTML = t('foot');
-  $('#unit').textContent = t('unit');
   $('#lkT').textContent = t('terms'); $('#lkP').textContent = t('privacy');
   if (!$('#modal').hidden) renderDoc();
   $('#thText').placeholder = t('dm_ph');
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  buildPick(); renderOnline(); renderBadge(); renderProf(); renderMode(); renderShare(); renderLobbyCount(); $('#lobbyText').placeholder = t('lobby_ph'); if (forcedRoom) renderLock();
+  renderOnline(); renderBadge(); renderProf(); updateGo(); renderShare(); renderTabs(); renderLobbyCount(); if (forcedRoom) renderLock();
   if ($('#s-chat').classList.contains('on')) renderCrew();
   $('#text').placeholder = $('#text').disabled ? t('ph_end') : t('ph');
   if ($('#s-hist').classList.contains('on')) renderHist();
@@ -602,34 +639,7 @@ document.querySelector('.lang').addEventListener('click', e => {
 });
 
 /* ---------- home controls ---------- */
-function buildPick(){
-  const sel = $('#pick'); sel.innerHTML = '';
-  const ph = document.createElement('option'); ph.value = ''; ph.textContent = t('pick_ph'); sel.appendChild(ph);
-  CODES.map(c => [c, cname(c)]).sort((a, b) => a[1].localeCompare(b[1], lang))
-    .forEach(([c, n]) => { const o = document.createElement('option'); o.value = c; o.textContent = `${flag(c)}  ${n}`; sel.appendChild(o); });
-  if (/^[A-Z]{2}$/.test(want)) sel.value = want;
-  sel.classList.toggle('sel', /^[A-Z]{2}$/.test(want));
-}
-function renderSize(){
-  $('#n').textContent = size;
-  $('#minus').disabled = size <= 2; $('#plus').disabled = size >= 5;
-  const f = $('#faces'); f.innerHTML = '';
-  for (let i = 0; i < size; i++) { const d = document.createElement('i'); d.style.background = COLORS[i]; f.appendChild(d); }
-}
-$('#minus').onclick = () => { if (size > 2) { size--; renderSize(); } };
-$('#plus').onclick = () => { if (size < 5) { size++; renderSize(); } };
-document.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
-  want = b.dataset.w;
-  document.querySelectorAll('.opt').forEach(x => x.classList.toggle('sel', x === b));
-  $('#pick').value = ''; $('#pick').classList.remove('sel');
-}));
-$('#pick').addEventListener('change', e => {
-  if (!e.target.value) return;
-  want = e.target.value;
-  document.querySelectorAll('.opt').forEach(x => x.classList.remove('sel'));
-  e.target.classList.add('sel');
-});
-$('#agree').addEventListener('change', e => { $('#start').disabled = !e.target.checked; });
+$('#agree').addEventListener('change', updateGo);
 
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
 function renderOnline(){
@@ -667,9 +677,9 @@ function ready(fn){ if (authed) fn(); else { queue.push(fn); connect(); } }
 const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify(o));
 
 function join(){
-  $('#waitText').textContent = t('wait_title', { n: size });
-  const who = want === 'ANY' ? t('wait_any') : want === 'SAME' ? t('wait_same') : t('wait_pick', { c: `${flag(want)} ${cname(want)}` });
-  $('#waitSub').textContent = who + (mode === 'forced' ? '\n' + t('forced_start', { n: 3 }) : '') + '\n' + t('wait_hint');
+  if (!GRAD_KEYS[prof.grad]) return;
+  $('#waitText').textContent = t('wait_g', { g: gradLabel(prof.grad) });
+  $('#waitSub').textContent = t('wait_sub') + '\n' + t('wait_hint');
   show('s-wait');
   ready(() => send({ t: 'join', size, want, prof, mode }));
 }
@@ -678,11 +688,11 @@ $('#cancel').onclick = () => { send({ t: 'cancel' }); show('s-home'); };
 
 function handle(m){
   if (m.t === 'hello') myCountry = m.country;
-  else if (m.t === 'authed') { authed = true; queue.splice(0).forEach(f => f()); if ($('#s-lobby').classList.contains('on')) send({ t: 'lobby_join', prof }); }
+  else if (m.t === 'authed') { authed = true; queue.splice(0).forEach(f => f()); if ($('#s-lobby').classList.contains('on')) send({ t: 'lobby_join', prof, topic }); }
   else if (m.t === 'online') { lastOnline = m.n; renderOnline(); }
-  else if (m.t === 'lobby_count') { lobbyN = m.n; renderLobbyCount(); }
-  else if (m.t === 'lobby_hist') { $('#lobbyLog').innerHTML = ''; if (!m.items.length) sys($('#lobbyLog'), t('lobby_empty')); m.items.forEach(addLobby); }
-  else if (m.t === 'lobby_msg') addLobby(m);
+  else if (m.t === 'lobby_count') { lobbyGrads = m.grads || {}; lobbyRooms = m.rooms || {}; renderLobbyCount(); }
+  else if (m.t === 'lobby_hist') { if (m.room !== curRoom()) return; $('#lobbyLog').innerHTML = ''; if (!m.items.length) sys($('#lobbyLog'), t('lobby_empty')); m.items.forEach(addLobby); }
+  else if (m.t === 'lobby_msg') { if (m.room === curRoom()) addLobby(m); }
   else if (m.t === 'lobby_purge') { document.querySelectorAll(`.lmsg[data-pub="${m.pub}"]`).forEach(e => e.remove()); }
   else if (m.t === 'lobby_fail') sys($('#lobbyLog'), t(m.reason === 'muted' ? 'lobby_muted' : 'lobby_rate'), true);
   else if (m.t === 'error') {
@@ -725,7 +735,7 @@ function startChat(m){
   members.forEach((x, i) => {
     if (i === me || !x.pub) return;
     const c = contacts[x.pub] || (contacts[x.pub] = { pub: x.pub, msgs: [], unread: 0, blocked: false });
-    c.country = x.country; c.name = x.name || ''; c.age = x.age || ''; c.gender = x.gender || '';
+    c.name = x.name || ''; c.grad = x.grad || ''; c.school = x.school || ''; c.bunri = x.bunri || ''; c.ind = x.ind || '';
     c.met = now; c.last = Math.max(c.last || 0, now);
   });
   saveContacts(); renderBadge();
@@ -734,8 +744,6 @@ function startChat(m){
   $('#log').innerHTML = ''; clearTyping(); lock(false); renderCrew(); renderLock(); show('s-chat');
   if (forcedRoom) sys($('#log'), t('forced_start', { n: forcedNeed }));
   sys($('#log'), t('matched', { n: members.length, me: dispName(members[me]) }));
-  const cs = [...new Set(members.filter((_, i) => i !== me).map(x => x.country))].map(c => `${flag(c)} ${cname(c)}`).join(' · ');
-  sys($('#log'), t('others', { c: cs }));
   $('#text').focus();
 }
 function renderCrew(){
@@ -794,13 +802,8 @@ $('#report').onclick = () => {
 function leaveCleanup(){ clearTyping(); stopRec(false); forcedRoom = false; progress = null; renderLock(); }
 
 /* ---------- mode (normal / forced) ---------- */
-let mode = LS.get('mt-mode', 'normal') === 'forced' ? 'forced' : 'normal';
+const mode = 'normal';   // しごトークでは強制マッチは使わない
 let forcedRoom = false, forcedNeed = 3, progress = null;
-function renderMode(){
-  document.querySelectorAll('#modeOpts .opt').forEach(b => b.classList.toggle('sel', b.dataset.m === mode));
-  $('#modeDesc').textContent = mode === 'forced' ? t('mode_desc_forced', { n: 3 }) : t('mode_desc_normal');
-}
-document.querySelectorAll('#modeOpts .opt').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; LS.set('mt-mode', mode); renderMode(); }));
 const isLocked = () => forcedRoom && progress && !progress.unlocked;
 function renderLock(){
   const bar = $('#lockbar');
@@ -1019,11 +1022,26 @@ $('#thBlock').onclick = () => {
 $('#histBtn').onclick = () => { renderHist(); show('s-hist'); };
 
 /* ---------- 全体チャット ---------- */
-let lobbyN = 0;
+let lobbyGrads = {}, lobbyRooms = {};
+let topic = TOPIC_KEYS[LS.get('sg-topic', 'chat')] ? LS.get('sg-topic', 'chat') : 'chat';
 let hiddenPubs = new Set(LS.get('mt-lobby-hidden', []));
+const curRoom = () => `${prof.grad}:${topic}`;
 function renderLobbyCount(){
-  $('#lobbyCnt').textContent = t('lobby_cnt', { n: lobbyN });
-  $('#lobbyTitle').textContent = t('lobby_title', { n: lobbyN });
+  $('#lobbyCnt').textContent = t('lobby_cnt', { n: lobbyGrads[prof.grad] || 0 });
+  $('#lobbyCnt').hidden = !GRAD_KEYS[prof.grad];
+  $('#lobbyTitle').textContent = t('lobby_title', { g: gradLabel(prof.grad), tp: t(TOPIC_KEYS[topic]), n: lobbyRooms[curRoom()] || 0 });
+  document.querySelectorAll('#topicTabs button').forEach(b => { const sm = b.querySelector('small'); if (sm) sm.textContent = lobbyRooms[`${prof.grad}:${b.dataset.tp}`] || ''; });
+}
+function renderTabs(){
+  const box = $('#topicTabs'); box.innerHTML = '';
+  for (const [k, key] of Object.entries(TOPIC_KEYS)) {
+    const b = document.createElement('button'); b.dataset.tp = k; b.classList.toggle('sel', k === topic);
+    b.textContent = t(key); const sm = document.createElement('small'); b.appendChild(sm);
+    b.onclick = () => { if (k === topic) return; topic = k; LS.set('sg-topic', k); renderTabs(); $('#lobbyLog').innerHTML = ''; ready(() => send({ t: 'lobby_join', prof, topic })); };
+    box.appendChild(b);
+  }
+  $('#lobbyText').placeholder = t('lobby_ph', { g: gradLabel(prof.grad) });
+  renderLobbyCount();
 }
 function addLobby(m){
   if (hiddenPubs.has(m.pub)) return;
@@ -1033,7 +1051,7 @@ function addLobby(m){
   const w = document.createElement('div'); w.className = 'lmsg' + (mine ? ' mine' : ''); w.dataset.pub = m.pub;
   const who = document.createElement('div'); who.className = 'who';
   const meta = metaOf(m);
-  who.textContent = `${flag(m.country)} ${m.name || t('anon') + '#' + m.pub.slice(0, 4)}${meta ? ' · ' + meta : ''}`;
+  who.textContent = `${m.name || t('anon') + '#' + m.pub.slice(0, 4)}${meta ? ' · ' + meta : ''}`;
   const tm = document.createElement('span'); tm.className = 't'; tm.textContent = tfmt(m.ts); who.appendChild(tm);
   if (!mine) {
     const mo = document.createElement('button'); mo.className = 'more'; mo.textContent = '⋯'; mo.title = 'report';
@@ -1052,9 +1070,9 @@ function addLobby(m){
 }
 function openLobby(){
   if (!$('#agree').checked) { $('#agree').closest('label').scrollIntoView({ behavior: 'smooth', block: 'center' }); $('#agree').closest('label').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 }); return; }
-  $('#lobbyText').placeholder = t('lobby_ph');
-  $('#lobbyLog').innerHTML = ''; renderLobbyCount(); show('s-lobby');
-  ready(() => send({ t: 'lobby_join', prof }));
+  if (!GRAD_KEYS[prof.grad]) return;
+  $('#lobbyLog').innerHTML = ''; renderTabs(); show('s-lobby');
+  ready(() => send({ t: 'lobby_join', prof, topic }));
 }
 function closeLobby(){ send({ t: 'lobby_leave' }); show('s-home'); }
 function sendLobby(){
@@ -1077,12 +1095,15 @@ const DOCS = {
     terms: () => `
 <p class="date">制定日：${LEGAL_DATE}</p>
 <h4>第1条（本サービス）</h4>
-<p>More talk（以下「本サービス」）は、運営者（${OPERATOR}）が提供する匿名のテキストチャットです。人数や相手の国を選んでランダムに他の利用者とつながり、また、過去に同じ部屋で話した相手へメッセージを送ることができます。</p>
+<p>しごトーク（以下「本サービス」）は、運営者（${OPERATOR}）が提供する、就職活動中の方向けの匿名チャットです。卒年ごとの部屋で話したり、同じ卒年の利用者と1対1でつながったりできます。また、過去に話した相手へメッセージを送ることができます。</p>
 <h4>第2条（利用条件）</h4>
 <ul><li>18歳以上の方のみ利用できます。</li><li>本規約とプライバシーポリシーに同意したうえで利用してください。</li></ul>
 <h4>第3条（禁止事項）</h4>
 <ul>
 <li>他の利用者への誹謗中傷、脅迫、嫌がらせ、つきまとい</li>
+<li>企業・団体・個人を特定したうえでの誹謗中傷や、事実と異なる情報の投稿</li>
+<li>選考内容など、企業から口外しないよう求められている情報の投稿</li>
+<li>就活塾・副業・投資・ネットワークビジネスなどへの勧誘、採用目的の個人的な接触</li>
 <li>わいせつ・暴力的・差別的な写真や音声の送信、他人が写った写真を無断で送ること</li>
 <li>性的・暴力的な内容の送信。特に、未成年者に対する性的な接触や勧誘</li>
 <li>出会い目的の勧誘、物品・サービスの販売、投資・宗教・政治・マルチ商法などの勧誘、スパム</li>
@@ -1107,13 +1128,13 @@ const DOCS = {
 <p>${CONTACT}</p>`,
     privacy: () => `
 <p class="date">制定日：${LEGAL_DATE}</p>
-<p>${OPERATOR}（以下「運営者」）は、More talkにおける情報の取り扱いを次のとおり定めます。</p>
+<p>${OPERATOR}（以下「運営者」）は、しごトークにおける情報の取り扱いを次のとおり定めます。</p>
 <h4>1. 取得・保存する情報</h4>
 <ul>
 <li><b>チャットのメッセージ</b>：会話中の相手に中継するだけで、サーバーには保存しません。</li>
 <li><b>写真・ボイスメッセージ</b>：チャット中の相手に中継するだけで、サーバーには保存しません。写真は送信前に縮小され、位置情報などの撮影データは取り除かれます。</li>
-<li><b>全体チャット</b>：投稿は参加中の全員に表示されます。新しく入った人のために直近30件だけをサーバーのメモリに一時的に置きますが、ディスクには保存せず、サーバーの再起動で消えます。</li>
-<li><b>プロフィール</b>：ニックネーム・年代・性別（すべて任意）は、マッチした相手に表示するためだけに使い、サーバーには保存しません。お使いのブラウザに保存されます。</li>
+<li><b>部屋（全体チャット）</b>：投稿は同じ部屋にいる全員に表示されます。新しく入った人のために部屋ごとに直近30件だけをサーバーのメモリに一時的に置きますが、ディスクには保存せず、サーバーの再起動で消えます。</li>
+<li><b>プロフィール</b>：卒年・区分は部屋分けとマッチングに、ニックネーム・文理・志望業界（任意）は相手への表示に使い、サーバーには保存しません。お使いのブラウザに保存されます。</li>
 <li><b>国情報</b>：アクセス元のIPアドレスから判定した国コードです。マッチングのために一時的に使い、保存しません。</li>
 <li><b>匿名ID</b>：お使いのブラウザで自動的に作られる、他の利用者から見える「公開ID」と、本人確認用の「秘密キー」です。サーバーには公開IDと秘密キーのハッシュ値（元の値に戻せない形）を保存します。氏名やメールアドレスなど、個人を特定する情報は含みません。</li>
 <li><b>会話した相手の記録</b>：同じ部屋で話した利用者同士の公開IDの組を、サーバーに保存します（履歴からメッセージを送れるか確認するため）。</li>
@@ -1140,12 +1161,15 @@ const DOCS = {
     terms: () => `
 <p class="date">Effective: ${LEGAL_DATE}</p>
 <h4>1. The service</h4>
-<p>More talk (the "Service") is an anonymous text chat provided by ${OPERATOR} (the "Operator"). You choose a group size and where people are from, get matched at random, and can later message people you have shared a room with.</p>
+<p>ShigoTalk (the "Service") is an anonymous chat for job hunters provided by ${OPERATOR} (the "Operator"). You can talk in rooms grouped by graduation year, get matched 1-on-1 with someone from the same year, and later message people you have talked with.</p>
 <h4>2. Eligibility</h4>
 <ul><li>You must be 18 or older.</li><li>You must agree to these Terms and the Privacy Policy.</li></ul>
 <h4>3. Prohibited conduct</h4>
 <ul>
 <li>Insults, threats, harassment or stalking of other users</li>
+<li>Defaming identifiable companies, organizations or people, or posting false information about them</li>
+<li>Posting selection details or other information companies have asked you to keep confidential</li>
+<li>Recruiting for job-hunting schools, side businesses, investments or network marketing, or contacting users for hiring purposes</li>
 <li>Sending sexual, violent or hateful photos or audio, or photos of other people without their consent</li>
 <li>Sexual or violent content, and in particular any sexual contact with or solicitation of minors</li>
 <li>Dating solicitation, selling goods or services, investment / religious / political / MLM recruitment, or spam</li>
@@ -1170,13 +1194,13 @@ const DOCS = {
 <p>${CONTACT}</p>`,
     privacy: () => `
 <p class="date">Effective: ${LEGAL_DATE}</p>
-<p>${OPERATOR} (the "Operator") handles information in More talk as described below.</p>
+<p>${OPERATOR} (the "Operator") handles information in ShigoTalk as described below.</p>
 <h4>1. What we collect and store</h4>
 <ul>
 <li><b>Chat messages</b>: only relayed to the people in your conversation, never stored on the server.</li>
 <li><b>Photos and voice messages</b>: only relayed to the people in your chat and never stored on the server. Photos are resized before sending, which removes location and other camera metadata.</li>
 <li><b>Global chat</b>: posts are shown to everyone in the chat. Only the latest 30 posts are kept temporarily in server memory so newcomers can catch up; they are never written to disk and disappear when the server restarts.</li>
-<li><b>Profile</b>: your nickname, age range and gender (all optional) are only shown to the people you are matched with and are not stored on the server. They are saved in your browser.</li>
+<li><b>Profile</b>: your graduation year and school type are used to place you in rooms and matches; your nickname, field and target industry (optional) are shown to others. None of this is stored on the server; it is saved in your browser.</li>
 <li><b>Country</b>: a country code derived from your IP address, used temporarily for matching and not stored.</li>
 <li><b>Anonymous ID</b>: created automatically in your browser. It consists of a public ID (visible to other users) and a secret key (used to prove it's you). The server stores the public ID and a one-way hash of the secret key. It contains no personally identifying information such as name or email.</li>
 <li><b>Record of who you talked to</b>: the server stores pairs of public IDs for users who shared a room, so it can check whether a message from History is allowed.</li>
@@ -1238,7 +1262,6 @@ function renderShare(){
 }
 
 /* ---------- init ---------- */
-renderSize();
 applyLang();
 connect();
 </script>

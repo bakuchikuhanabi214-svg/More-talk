@@ -1,4 +1,4 @@
-// More talk : group-size / country-select anonymous text chat + history DMs
+// しごトーク : 卒年別の匿名就活チャット（全体チャット＋1対1） + history DMs
 // Cloudflare Workers + Durable Object (WebSocket Hibernation)
 
 const LABELS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -19,8 +19,11 @@ const AUDIO_MIME = /^audio\/(webm|ogg|mp4|mpeg|aac)(;.*)?$/;
 const LOBBY_BACKLOG = 30;                 // 全体チャット：新しく入った人に見せる直近の件数（メモリのみ）
 const LOBBY_INTERVAL_MS = 2000;
 const LOBBY_MUTE_REPORTS = 3;             // 別々の3人から通報されたら全体チャットで発言停止
-const AGES = ['18-19', '20s', '30s', '40s', '50+'];
-const GENDERS = ['m', 'f', 'x'];
+const GRADS = ['27', '28', '29', '30', 'ki'];                       // ki = 既卒・第二新卒
+const SCHOOLS = ['univ', 'grad', 'junior', 'voc', 'kosen', 'high'];
+const BUNRI = ['bun', 'ri', 'other'];
+const INDUSTRIES = ['it', 'maker', 'shosha', 'finance', 'consul', 'media', 'retail', 'infra', 'medical', 'public', 'other', 'undecided'];
+const TOPICS = ['chat', 'es', 'industry', 'offer', 'worry'];
 
 // プロフィールの検証（不正な値は空にする）
 function cleanProfile(p) {
@@ -28,9 +31,16 @@ function cleanProfile(p) {
   const name = String(p.name || '')
     .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '')
     .replace(/\s+/g, ' ').trim().slice(0, 12);
-  const age = AGES.includes(p.age) ? p.age : '';
-  const gender = GENDERS.includes(p.gender) ? p.gender : '';
-  return { name, age, gender };
+  const grad = GRADS.includes(p.grad) ? p.grad : '';
+  const school = SCHOOLS.includes(p.school) ? p.school : '';
+  const bunri = BUNRI.includes(p.bunri) ? p.bunri : '';
+  const ind = INDUSTRIES.includes(p.ind) ? p.ind : '';
+  return { name, grad, school, bunri, ind };
+}
+// 全体チャットの部屋：「卒年:話題」
+function cleanRoom(grad, topic) {
+  if (!GRADS.includes(grad)) return '';
+  return TOPICS.includes(topic) ? `${grad}:${topic}` : '';
 }
 
 export default {
@@ -60,7 +70,7 @@ export class Matcher {
     this.state = state;
     this.env = env;
     // 全体チャットの直近ログと通報数はメモリだけに置く（保存しない・再起動で消える）
-    this.lobbyLog = [];
+    this.lobbyLogs = new Map();      // 部屋 -> 直近ログ
     this.lobbyReports = new Map(); // pub -> Set(通報した人のpub)
     this.lobbySeq = 0;
   }
@@ -93,14 +103,19 @@ export class Matcher {
   broadcastOnline() {
     const all = this.state.getWebSockets();
     const n = all.length;
-    const ln = all.filter(s => this.att(s).lobby).length;
-    for (const s of all) { this.send(s, { t: 'online', n }); this.send(s, { t: 'lobby_count', n: ln }); }
+    for (const s of all) this.send(s, { t: 'online', n });
+    this.broadcastLobbyCount();
   }
 
-  lobbyMembers() { return this.state.getWebSockets().filter(s => this.att(s).lobby); }
+  lobbyMembers(room) { return this.state.getWebSockets().filter(s => { const a = this.att(s); return a.lobby && (!room || a.lroom === room); }); }
+  // 卒年ごと・部屋ごとの人数を全員に送る
   broadcastLobbyCount() {
-    const ms = this.lobbyMembers(); const n = ms.length;
-    for (const s of this.state.getWebSockets()) this.send(s, { t: 'lobby_count', n });
+    const grads = {}, rooms = {};
+    for (const s of this.lobbyMembers()) {
+      const r = this.att(s).lroom || ''; const g = r.split(':')[0];
+      grads[g] = (grads[g] || 0) + 1; rooms[r] = (rooms[r] || 0) + 1;
+    }
+    for (const s of this.state.getWebSockets()) this.send(s, { t: 'lobby_count', grads, rooms });
   }
   lobbyMuted(pub) { const r = this.lobbyReports.get(pub); return !!(r && r.size >= LOBBY_MUTE_REPORTS); }
 
@@ -113,6 +128,7 @@ export class Matcher {
   compatible(a, b) {
     if (a.pub && a.pub === b.pub) return false; // 同一人物同士はマッチさせない
     if ((a.mode || 'normal') !== (b.mode || 'normal')) return false; // 通常／強制マッチは別々に
+    if (((a.prof || {}).grad || '') !== ((b.prof || {}).grad || '')) return false; // 同じ卒年どうし
     const okA = a.want === 'ANY' || a.want === b.country;
     const okB = b.want === 'ANY' || b.want === a.country;
     return okA && okB;
@@ -329,8 +345,12 @@ export class Matcher {
 
     // ---------- 全体チャット ----------
     if (m.t === 'lobby_join') {
-      this.setAtt(ws, { lobby: true, lprof: cleanProfile(m.prof) });
-      this.send(ws, { t: 'lobby_hist', items: this.lobbyLog.filter(x => !this.lobbyMuted(x.pub)) });
+      const lprof = cleanProfile(m.prof);
+      const lroom = cleanRoom(lprof.grad, m.topic);
+      if (!lroom) return this.send(ws, { t: 'lobby_fail', reason: 'room' });
+      this.setAtt(ws, { lobby: true, lprof, lroom });
+      const log = this.lobbyLogs.get(lroom) || [];
+      this.send(ws, { t: 'lobby_hist', room: lroom, items: log.filter(x => !this.lobbyMuted(x.pub)) });
       this.broadcastLobbyCount();
       return;
     }
@@ -346,11 +366,13 @@ export class Matcher {
       if (!text) return;
       this.setAtt(ws, { lastLobby: now });
       const p = a.lprof || {};
-      const item = { id: ++this.lobbySeq, pub: a.pub, country: a.country, name: p.name || '', age: p.age || '', gender: p.gender || '', text, ts: now };
-      this.lobbyLog.push(item);
-      if (this.lobbyLog.length > LOBBY_BACKLOG) this.lobbyLog.splice(0, this.lobbyLog.length - LOBBY_BACKLOG);
-      const out = JSON.stringify({ t: 'lobby_msg', ...item });
-      for (const s of this.lobbyMembers()) { try { s.send(out); } catch (_) {} }
+      const item = { id: ++this.lobbySeq, pub: a.pub, name: p.name || '', grad: p.grad || '', school: p.school || '', bunri: p.bunri || '', ind: p.ind || '', text, ts: now };
+      const log = this.lobbyLogs.get(a.lroom) || [];
+      log.push(item);
+      if (log.length > LOBBY_BACKLOG) log.splice(0, log.length - LOBBY_BACKLOG);
+      this.lobbyLogs.set(a.lroom, log);
+      const out = JSON.stringify({ t: 'lobby_msg', room: a.lroom, ...item });
+      for (const s of this.lobbyMembers(a.lroom)) { try { s.send(out); } catch (_) {} }
       return;
     }
     if (m.t === 'lobby_report' && HEX32.test(String(m.pub || '')) && m.pub !== a.pub) {
@@ -358,7 +380,7 @@ export class Matcher {
       set.add(a.pub); this.lobbyReports.set(m.pub, set);
       if (set.size === LOBBY_MUTE_REPORTS) {
         // 発言停止になった人の過去ログも消し、全員の画面からも消す
-        this.lobbyLog = this.lobbyLog.filter(x => x.pub !== m.pub);
+        for (const [r, log] of this.lobbyLogs) this.lobbyLogs.set(r, log.filter(x => x.pub !== m.pub));
         for (const s of this.lobbyMembers()) this.send(s, { t: 'lobby_purge', pub: m.pub });
       }
       return;
