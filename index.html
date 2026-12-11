@@ -97,6 +97,12 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
   background:var(--indigo);color:#fff;box-shadow:var(--sh);letter-spacing:.02em}
 .go:active{transform:translate(4px,4px);box-shadow:none}
 .go:disabled{background:#c9c5d6;color:#fff;box-shadow:none;transform:none;cursor:not-allowed}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 2px 0;font-size:13.5px;font-weight:800;color:var(--mute)}
+.summary[hidden]{display:none}
+.summary button{flex:none;border:2px solid var(--ink);background:var(--paper);border-radius:99px;padding:5px 14px;font-size:13px;font-weight:900;cursor:pointer;color:var(--ink)}
+#settings{margin-top:14px}
+#settings[hidden]{display:none}
+.need{margin:10px 0 0!important}
 .go.sub{background:var(--paper);color:var(--ink);margin-top:12px;font-size:16px;padding:15px}
 .go.sub:disabled{background:#eceaf1;color:#a8a4b5}
 .go .cnt{font-size:12.5px;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:2px 10px;margin-left:6px;vertical-align:2px}
@@ -267,12 +273,14 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
       <input type="checkbox" id="agree">
       <span id="agreeText"></span>
     </label>
-    <p class="need" id="needGrad" data-i="need_grad" hidden></p>
     <button class="go" id="start" disabled>💬 <span id="startText"></span></button>
-    <div style="height:12px"></div>
-    <button class="hist-btn" id="histBtn"><span>🕘 <span data-i="hist"></span></span><span class="bd" id="bd" hidden>0</span></button>
+    <div class="summary" id="summary" hidden>
+      <span id="sumText"></span>
+      <button type="button" id="editBtn"></button>
+    </div>
+    <p class="need" id="needGrad" data-i="need_grad" hidden></p>
 
-
+    <div id="settings">
     <div class="card">
       <h3><span class="num">1</span><span data-i="q_grad"></span></h3>
       <div class="chips big" id="pGrad"></div>
@@ -312,7 +320,11 @@ select.sel{background-color:var(--indigo);color:#fff;box-shadow:3px 3px 0 var(--
       </div>
       <p class="hint" data-i="hint_prof"></p>
     </div>
+      <button type="button" class="go sub" id="doneBtn" data-i="done"></button>
+    </div>
 
+    <div style="height:16px"></div>
+    <button class="hist-btn" id="histBtn"><span>🕘 <span data-i="hist"></span></span><span class="bd" id="bd" hidden>0</span></button>
     <div class="share" data-share="home"></div>
     <p class="foot" id="foot"></p>
     <p class="foot"><a href="#" data-doc="terms" id="lkT"></a> · <a href="#" data-doc="privacy" id="lkP"></a></p>
@@ -396,7 +408,9 @@ const I18N = {
     ind_it: 'IT・通信', ind_maker: 'メーカー', ind_shosha: '商社', ind_finance: '金融', ind_consul: 'コンサル',
     ind_media: '広告・マスコミ', ind_retail: '小売・サービス', ind_infra: 'インフラ', ind_medical: '医療・福祉',
     ind_public: '公務員', ind_other: 'その他', ind_undecided: 'まだ決めてない',
-    need_grad: 'あなたの卒年を選んでください', go_match: '{w}と話す', go_match0: 'チャットをはじめる', who_any: 'ランダムな相手',
+    need_grad: '👇 まずはあなたの卒年を選んでください', edit: '変更', close: '閉じる', done: '✓ この設定にする',
+    share_end_note: 'よかったら、就活仲間にも教えてあげてください👇', share_text_end: '「しごトーク」で就活の話してきた！\n匿名で、卒年を選んで相談できる👇',
+    need_grad_x: 'あなたの卒年を選んでください', go_match: '{w}と話す', go_match0: 'チャットをはじめる', who_any: 'ランダムな相手',
     wait_g: '{w}をさがし中…', wait_sub: '条件に合う就活生とつなぎます。',
     q_size: '何人で話す？', q_country: 'どこの国の人と？',
     q_mode: 'モード', mode_normal: '通常', mode_forced: '強制マッチ',
@@ -461,7 +475,9 @@ const I18N = {
     ind_it: 'IT / Telecom', ind_maker: 'Manufacturing', ind_shosha: 'Trading', ind_finance: 'Finance', ind_consul: 'Consulting',
     ind_media: 'Ads / Media', ind_retail: 'Retail / Service', ind_infra: 'Infrastructure', ind_medical: 'Healthcare',
     ind_public: 'Public sector', ind_other: 'Other', ind_undecided: 'Undecided',
-    need_grad: 'Choose your graduation year', go_match: 'Talk with {w}', go_match0: 'Start chatting', who_any: 'a random person',
+    need_grad: '👇 First, choose your graduation year', edit: 'Change', close: 'Close', done: '✓ Use these settings',
+    share_end_note: 'If it helped, tell your job-hunting friends 👇', share_text_end: 'Just talked job hunting on ShigoTalk!\nAnonymous, and you pick who to talk to 👇',
+    need_grad_x: 'Choose your graduation year', go_match: 'Talk with {w}', go_match0: 'Start chatting', who_any: 'a random person',
     wait_g: 'Looking for {w}…', wait_sub: 'You\'ll be matched with a job hunter who fits.',
     q_size: 'How many people?', q_country: 'Where are they from?',
     q_mode: 'Mode', mode_normal: 'Normal', mode_forced: 'Locked match',
@@ -612,12 +628,26 @@ function metaOf(x){
   return parts.join('・');
 }
 // ボタンの文言と押せるかどうか
+// 設定欄：卒年が未選択なら開いたまま（話すボタンは隠す）、選択済みなら1行の要約だけ出してたたむ
+let settingsOpen = !GRAD_KEYS[prof.grad];
 function updateGo(){
-  const ok = $('#agree').checked && !!GRAD_KEYS[prof.grad];
-  $('#start').disabled = !ok;
-  $('#needGrad').hidden = !$('#agree').checked || !!GRAD_KEYS[prof.grad];
-  $('#startText').textContent = GRAD_KEYS[prof.grad] ? t('go_match', { w: targetLabel() }) : t('go_match0');
+  const has = !!GRAD_KEYS[prof.grad];
+  if (!has) settingsOpen = true;
+  $('#start').hidden = !has;
+  $('#start').disabled = !(has && $('#agree').checked);
+  $('#needGrad').hidden = has;
+  $('#summary').hidden = !has;
+  $('#settings').hidden = has && !settingsOpen;
+  $('#doneBtn').hidden = !has;
+  $('#startText').textContent = has ? t('go_match', { w: targetLabel() }) : t('go_match0');
+  if (has) {
+    const me = [gradLabel(prof.grad), SCHOOL_KEYS[prof.school] ? t(SCHOOL_KEYS[prof.school]) : ''].filter(Boolean).join('・');
+    $('#sumText').textContent = `${me} → ${targetLabel()}`;
+    $('#editBtn').textContent = settingsOpen ? t('close') : t('edit');
+  }
 }
+$('#editBtn').onclick = () => { settingsOpen = !settingsOpen; updateGo(); if (settingsOpen) $('#settings').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+$('#doneBtn').onclick = () => { settingsOpen = false; updateGo(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
 let ws = null, authed = false, queue = [], retry = null;
 const size = 2, want = 'ANY'; let myCountry = 'XX', me = -1, members = [], lastOnline = null, curThread = null;
@@ -713,6 +743,7 @@ function handle(m){
   } else if (m.t === 'ended') {
     members.forEach((x, i) => { if (i !== me) x.gone = true; }); renderCrew(); clearTyping();
     sys($('#log'), t('ended'), true); lock(true); forcedRoom = false; renderLock(); againBtn(t('again'), join);
+    shareInLog();
   }
   else if (m.t === 'dm') receiveDm(m);
   else if (m.t === 'inbox') m.items.forEach(receiveDm);
@@ -1180,9 +1211,15 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#modal
 
 /* ---------- share ---------- */
 const SITE = 'https://talk.emojiclash.com/';
+// チャット終了後にシェアボタンを出す
+function shareInLog(){
+  const note = document.createElement('div'); note.className = 'share-note'; note.style.cssText = 'text-align:center;margin-top:6px'; note.dataset.i = 'share_end_note'; note.textContent = t('share_end_note');
+  const box = document.createElement('div'); box.className = 'share'; box.dataset.share = 'end'; box.style.cssText = 'width:100%;max-width:340px;align-self:center;margin-top:0';
+  $('#log').appendChild(note); $('#log').appendChild(box); renderShare(); endScroll($('#log'));
+}
 function renderShare(){
   document.querySelectorAll('[data-share]').forEach(box => {
-    const text = t(box.dataset.share === 'wait' ? 'share_text_wait' : 'share_text');
+    const text = t({ wait: 'share_text_wait', end: 'share_text_end' }[box.dataset.share] || 'share_text');
     box.innerHTML = '';
     const x = document.createElement('a'); x.className = 'x'; x.target = '_blank'; x.rel = 'noopener';
     x.href = 'https://x.com/intent/post?' + new URLSearchParams({ text, url: SITE, hashtags: 'MoreTalk' });
